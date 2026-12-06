@@ -1,0 +1,35 @@
+// Event with picture, trigger, immediate effect and two choices. Needs :1421 + KW_MOD_ROOT.
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ channel: "msedge", args: ["--use-angle=d3d11"] });
+const page = await browser.newPage({ viewport: { width: 1500, height: 1100 } });
+page.on("pageerror", (e) => console.log("PAGEERROR", e.message));
+await page.goto("http://localhost:1421/");
+await page.locator(".nav-item", { hasText: "Overview" }).click();
+await page.getByPlaceholder("Der Grosse Krieg").fill(`Events E2E ${Date.now() % 100000}`);
+await page.getByRole("button", { name: "Create mod" }).click();
+await page.waitForTimeout(1500);
+await page.locator(".nav-item", { hasText: "Events" }).click();
+await page.waitForTimeout(1500);
+await page.locator(".card button.primary", { hasText: "New" }).first().click();
+await page.getByPlaceholder("A Quiet Revolution").fill("A Quiet Revolution");
+await page.getByPlaceholder("What the player reads").fill("The streets are calm, for now.");
+await page.getByRole("button", { name: /Choose a picture/ }).click();
+await page.getByPlaceholder(/Search/).fill("funeral");
+await page.waitForTimeout(2500);
+await page.locator(".iconcell").first().click();
+await page.getByRole("button", { name: "Use this icon" }).click();
+await page.waitForTimeout(600);
+// first option: add political power via the builder
+await page.locator(".evopt").first().getByRole("button", { name: /Add an effect/ }).click();
+await page.waitForTimeout(300);
+await page.screenshot({ path: "docs/screenshots/17-events-menu.png" });
+await page.keyboard.type("political power");
+await page.waitForTimeout(400);
+await page.getByRole("button", { name: "Add political power" }).click();
+await page.waitForTimeout(500);
+await page.screenshot({ path: "docs/screenshots/17-events.png" });
+await page.getByRole("button", { name: "Add to my mod" }).click();
+await page.waitForTimeout(800);
+await page.keyboard.press("Control+s");
+await page.waitForTimeout(1500);
+await browser.close();

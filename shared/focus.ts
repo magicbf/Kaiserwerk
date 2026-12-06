@@ -42,7 +42,7 @@ const scalar = (b: SBlock | undefined, key: string): string | undefined => {
   return n?.value.kind === "scalar" ? n.value.text : undefined;
 };
 /** Body of a block as readable script: common indentation removed. */
-function inner(src: string, n: SNode | undefined): string {
+export function inner(src: string, n: SNode | undefined): string {
   if (!n || n.value.kind !== "block") return "";
   const lines = src.slice(n.value.open + 1, n.value.close).replace(/\r/g, "").split("\n");
   while (lines.length && !lines[0].trim()) lines.shift();

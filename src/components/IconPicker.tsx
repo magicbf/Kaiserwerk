@@ -47,6 +47,16 @@ export const IDEA_ICON: IconKind = {
   browse: ["interface/ideas.gfx"],
 };
 
+export const EVENT_PICTURE: IconKind = {
+  label: "Event picture",
+  width: 397,
+  height: 153,
+  prefix: "GFX_report_event_kw_",
+  dir: "gfx/event_pictures/",
+  gfxFile: "interface/kaiserwerk_eventpictures.gfx",
+  browse: ["interface/eventpictures.gfx"],
+};
+
 export const PORTRAIT: IconKind = {
   label: "Portrait",
   width: 156,
