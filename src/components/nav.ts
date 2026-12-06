@@ -83,7 +83,7 @@ export const NAV: NavGroup[] = [
   {
     title: "Tools",
     items: [
-      { id: "validator", label: "Validator", icon: ShieldCheck },
+      { id: "validator", label: "Validator", icon: ShieldCheck, ready: true },
       { id: "script", label: "Script view", icon: SquareTerminal },
       { id: "settings", label: "Settings & updates", icon: Settings, ready: true },
     ],

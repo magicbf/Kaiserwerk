@@ -1296,3 +1296,93 @@ textarea.input.script {
 .filepanel .files button.inactive {
   opacity: 0.45;
 }
+
+/* Validator */
+.validator .vsummary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 8px 0 18px;
+}
+.vstat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--kw-radius-md);
+  border: 1px solid var(--kw-line-strong);
+  font-size: 14px;
+}
+.vstat b {
+  font-size: 18px;
+}
+.vstat.bad {
+  color: #e0656b;
+  border-color: rgba(224, 101, 107, 0.45);
+}
+.vstat.warn {
+  color: #e2b45a;
+  border-color: rgba(226, 180, 90, 0.45);
+}
+.vstat.good {
+  color: #7fc48a;
+}
+.vfilter {
+  display: flex;
+  gap: 6px;
+}
+.vclean {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #7fc48a;
+  font-size: 14px;
+}
+.vfile {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+}
+.vfilehead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--kw-line);
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+.vissue {
+  display: flex;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 13px;
+  user-select: text;
+}
+.vissue.error > svg {
+  color: #e0656b;
+  flex: none;
+  margin-top: 2px;
+}
+.vissue.warning > svg {
+  color: #e2b45a;
+  flex: none;
+  margin-top: 2px;
+}
+.vline {
+  font-size: 11px;
+  color: var(--kw-text-secondary);
+  margin-right: 8px;
+}
+.vhint {
+  font-size: 12px;
+  margin-top: 2px;
+}
+.spin {
+  animation: kw-spin 1s linear infinite;
+}
+@keyframes kw-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
