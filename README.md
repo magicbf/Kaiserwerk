@@ -44,7 +44,9 @@ Build countries, states, focus trees and technology with visual editors instead 
 | ✅ | **Share: zip and Steam Workshop** | One-click zip. A Workshop checklist, thumbnail maker, page text, and the files for a steamcmd upload. Kaiserwerk never uploads for you and never sees your Steam password. |
 | ✅ | **3D models (still)** | Open a glb, gltf or obj, see it next to a game soldier, tank or battleship at true scale, and add it to your mod as a still model for props, buildings or a unit's look. No skeleton or animation yet. |
 | ✅ | **Moving models (semi-automatic)** | Pick a game unit (soldier, tank, ship, plane…) as the donor. Your model is fitted onto its skeleton, weights are copied from the donor or assigned per part, and you can fix them with a weight heat map, brush, smoothing and a bone overlay while the donor's own animations play. Adds the rigged mesh and an entity that reuses the donor's animations. Not yet verified inside HOI4. |
-| 🛠️ | Animated units | Planned |
+| ✅ | **Equipment** | Copy a rifle, tank, plane or ship line from the game, change its numbers and raw materials, add better versions, and give it to one of your unit types. |
+| ✅ | **Doctrines** | Grand doctrines (folder, tracks, a reward per finished track) and subdoctrines (a chain of rewards), copied from the game or built from scratch, with the same bonus rows as technologies. Uses the game's tracks. |
+| ✅ | **Industrial organisations** | Start from a generic or country company, lay out its trait tree by clicking cells, and give traits equipment, production and company bonuses. Needs Arms Against Tyranny. |
 
 ## Screenshots
 

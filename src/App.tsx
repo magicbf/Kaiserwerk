@@ -12,6 +12,7 @@ import { EventsModule } from "./modules/EventsModule";
 const ModelsModule = lazy(() => import("./modules/ModelsModule").then((m) => ({ default: m.ModelsModule })));
 import { EquipmentModule } from "./modules/EquipmentModule";
 import { DoctrinesModule } from "./modules/DoctrinesModule";
+import { MioModule } from "./modules/MioModule";
 import { UnitsModule } from "./modules/UnitsModule";
 import { DecisionsModule } from "./modules/DecisionsModule";
 import { RadioModule } from "./modules/RadioModule";
@@ -59,6 +60,8 @@ function Current() {
       return <EquipmentModule />;
     case "doctrines":
       return <DoctrinesModule />;
+    case "mio":
+      return <MioModule />;
     case "decisions":
       return <DecisionsModule />;
     case "radio":

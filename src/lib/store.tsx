@@ -22,6 +22,7 @@ export type ModuleId =
   | "units"
   | "equipment"
   | "doctrines"
+  | "mio"
   | "models"
   | "radio"
   | "loc"

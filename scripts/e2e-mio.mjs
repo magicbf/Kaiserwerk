@@ -1,0 +1,26 @@
+// Copy a generic organisation with its traits, add a trait, save. Needs :1421 + KW_MOD_ROOT.
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ channel: "msedge" });
+const page = await browser.newPage({ viewport: { width: 1500, height: 1100 } });
+page.on("pageerror", (e) => console.log("PAGEERROR", e.message));
+await page.goto("http://localhost:1421/");
+await page.locator(".nav-item", { hasText: "Overview" }).click();
+await page.getByPlaceholder("Der Grosse Krieg").fill(`Mio E2E ${Date.now() % 100000}`);
+await page.getByRole("button", { name: "Create mod" }).click();
+await page.waitForTimeout(1500);
+await page.locator(".nav-item", { hasText: "Industrial organisations" }).click();
+await page.waitForTimeout(3500);
+await page.getByPlaceholder("Search").fill("Tank Manufacturer");
+await page.waitForTimeout(500);
+await page.getByRole("button", { name: "Copy all traits" }).first().click();
+await page.waitForTimeout(800);
+const before = await page.locator(".miotrait").count();
+await page.locator(".miocell").last().click();
+await page.waitForTimeout(500);
+await page.screenshot({ path: "docs/screenshots/28-mio.png" });
+console.log("traits before/after:", before, await page.locator(".miotrait").count());
+await page.getByRole("button", { name: "Save", exact: true }).click();
+await page.waitForTimeout(800);
+await page.keyboard.press("Control+s");
+await page.waitForTimeout(1500);
+await browser.close();

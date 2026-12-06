@@ -1804,3 +1804,10 @@ textarea.input.script {
 .bone.on { background: rgba(212,166,74,.2); }
 .partbones { max-height: 180px; overflow: auto; margin: 6px 0; }
 .modtabs { display: flex; gap: 6px; margin: 6px 0 12px; align-items: center; flex-wrap: wrap; }
+
+.miogrid { display: grid; gap: 4px; margin: 6px 0; overflow: auto; }
+.miocell, .miotrait { height: 48px; border-radius: 6px; font-size: 11px; cursor: pointer; border: 1px dashed var(--line, #2a3446); background: transparent; color: var(--muted, #8a97ad); padding: 2px; }
+.miocell:hover { border-color: var(--accent, #d4a64a); color: inherit; }
+.miotrait { border: 1px solid #4b5a78; background: rgba(120,140,190,.16); color: inherit; word-break: break-word; }
+.miotrait.special { border-color: var(--accent, #d4a64a); }
+.miotrait.on { background: rgba(212,166,74,.28); }
