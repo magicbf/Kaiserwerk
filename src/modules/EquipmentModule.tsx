@@ -8,6 +8,9 @@ import { parseSubUnits } from "../../shared/divisions";
 import { locToText, parseLocLines, removeLocKey } from "../../shared/loc";
 import { humanKey } from "../../shared/modifiers";
 import { setLocKey } from "../../shared/stateEdit";
+import { setTechList } from "../../shared/tech";
+import { parseTechFile } from "../../shared/tech";
+import { modFilesUnder } from "../lib/project";
 import { api } from "../lib/api";
 import { loadGameEquipment } from "../lib/equipment";
 import { useProject } from "../lib/project";
@@ -123,6 +126,16 @@ export function EquipmentModule() {
     apply(`Give ${arch!.id} to ${unit}`, { [UNIT_FILE]: setValue(p.current(UNIT_FILE) ?? "", ["sub_units", unit, "need", arch!.id], amount) });
   };
 
+  // Technologies of this mod, and which of them already unlock the selected equipment.
+  const techFiles = [...modFilesUnder(p, "common/technologies/")].filter(([r]) => r.endsWith(".txt"));
+  const techs = techFiles.flatMap(([file, text]) => parseTechFile(text).techs.map((t) => ({ file, text, t })));
+  const unlockers = cur && !cur.isArchetype ? techs.filter((x) => x.t.equipments.includes(cur.id)) : [];
+  const toggleTech = (tid: string, on: boolean) => {
+    const x = techs.find((q2) => q2.t.id === tid);
+    if (!x || !cur) return;
+    const ids = on ? [...x.t.equipments, cur.id] : x.t.equipments.filter((e) => e !== cur.id);
+    apply(`${on ? "Unlock" : "Stop unlocking"} ${cur.id} with ${tid}`, { [x.file]: setTechList(x.text, tid, "enable_equipments", ids) });
+  };
   const lines = mine.filter((e) => e.isArchetype);
   const inherited = (key: string) => (cur && !cur.isArchetype && arch ? arch.stats[key] : undefined);
 
@@ -209,7 +222,21 @@ export function EquipmentModule() {
                   <button className="btn" disabled={!unit} onClick={giveToUnit}>Give</button>
                 </div>
               ) : <div className="muted" style={{ fontSize: 12 }}>Make a unit type in Units &amp; divisions first, then you can give this equipment to it.</div>}
-              <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>The base item of a line is {arch.id}. Unlocking it for a country usually happens through a technology or the country's history; do that in Technology.</div>
+              {!cur.isArchetype && (
+                <>
+                  <div className="eyebrow" style={{ marginTop: 14 }}>Unlocked by technology</div>
+                  {techs.length ? (
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                      {unlockers.map((x) => <button key={x.t.id} className="pill selectable on" title="Click to stop unlocking" onClick={() => toggleTech(x.t.id, false)}>{x.t.id} ×</button>)}
+                      <select className="input" style={{ width: "auto" }} value="" onChange={(e) => e.target.value && toggleTech(e.target.value, true)}>
+                        <option value="">{unlockers.length ? "+ another technology…" : "Unlock with one of my technologies…"}</option>
+                        {techs.filter((x) => !unlockers.includes(x)).map((x) => <option key={x.t.id} value={x.t.id}>{x.t.id}</option>)}
+                      </select>
+                    </div>
+                  ) : <div className="muted" style={{ fontSize: 12 }}>Make a technology in Technology &amp; research, then it can unlock this here. (There, the Equipment box also lists this item.)</div>}
+                </>
+              )}
+              <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>The base item of a line is {arch.id}. Players get an item when a technology unlocks it, or when a country's history starts with it.</div>
             </>
           )}
         </div>

@@ -10,6 +10,9 @@ import { modFilesUnder, useProject } from "../lib/project";
 import { useApp } from "../lib/store";
 import { ScriptBuilder } from "../components/ScriptBuilder";
 import { BonusEditor } from "../components/BonusEditor";
+import { EQUIPMENT_FILE, parseEquipment } from "../../shared/equipment";
+import { parseSubUnits } from "../../shared/divisions";
+import { loadGameEquipment } from "../lib/equipment";
 import { FocusList, ScriptBox } from "./FocusModule";
 import { CommitInput } from "./StateEditor";
 
@@ -57,6 +60,12 @@ export function TechModule({ startNew = false }: { startNew?: boolean }) {
   useEffect(() => {
     if (game) api.gameListFiles(game, DIR.slice(0, -1)).then(setVanillaFiles).catch((e) => setErr(String(e)));
   }, [game]);
+
+  // Equipment and unit types the technology can unlock: the game's, and the ones made in this mod.
+  const [gameEquipment, setGameEquipment] = useState<string[]>([]);
+  useEffect(() => { if (game) loadGameEquipment(game).then((e) => setGameEquipment(e.filter((x) => !x.isArchetype).map((x) => x.id)), () => {}); }, [game]);
+  const equipmentIds = useMemo(() => [...new Set([...(p.mod ? parseEquipment(p.current(EQUIPMENT_FILE) ?? "").filter((x) => !x.isArchetype).map((x) => x.id) : []), ...gameEquipment])], [gameEquipment, p.revision, p.mod]); // eslint-disable-line react-hooks/exhaustive-deps
+  const unitIds = useMemo(() => (p.mod ? parseSubUnits(p.current("common/units/kaiserwerk_units.txt") ?? "").map((u) => u.id) : []), [p.revision, p.mod]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const modFiles = useMemo(() => (p.mod ? [...modFilesUnder(p, DIR).keys()].filter((f) => f.endsWith(".txt")) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -512,10 +521,10 @@ export function TechModule({ startNew = false }: { startNew?: boolean }) {
             <section>
               <div className="eyebrow">Unlocks</div>
               <div className="field"><label>Equipment</label>
-                <FocusList label="equipment" ids={selTech.equipments} all={[]} readOnly={ro} onChange={(ids) => edit(selTech.id, `Equipment of ${selTech.id}`, (t) => tx.setTechList(t, selTech.id, "enable_equipments", ids))} />
+                <FocusList label="equipment" ids={selTech.equipments} all={equipmentIds} readOnly={ro} onChange={(ids) => edit(selTech.id, `Equipment of ${selTech.id}`, (t) => tx.setTechList(t, selTech.id, "enable_equipments", ids))} />
               </div>
               <div className="field"><label>Units</label>
-                <FocusList label="unit" ids={selTech.subunits} all={[]} readOnly={ro} onChange={(ids) => edit(selTech.id, `Units of ${selTech.id}`, (t) => tx.setTechList(t, selTech.id, "enable_subunits", ids))} />
+                <FocusList label="unit" ids={selTech.subunits} all={unitIds} readOnly={ro} onChange={(ids) => edit(selTech.id, `Units of ${selTech.id}`, (t) => tx.setTechList(t, selTech.id, "enable_subunits", ids))} />
               </div>
             </section>
             <section>
@@ -611,7 +620,7 @@ function NewTechForm(props: {
             <input className="input mono" list="kw-tech-cats" value={category} onChange={(e) => setCategory(e.target.value)} />
             <datalist id="kw-tech-cats">{props.categories.map((x) => <option key={x} value={x} />)}</datalist>
           </label>
-          <label>Unlocks equipment (optional)<input className="input mono" value={equipment} placeholder="infantry_equipment_3" onChange={(e) => setEquipment(e.target.value)} /></label>
+          <label>Unlocks equipment (optional)<input className="input mono" list="kw-eqids" value={equipment} placeholder="infantry_equipment_3" onChange={(e) => setEquipment(e.target.value)} /></label>
           <label className="wide">Bonuses (optional)
             <BonusEditor value={bonus} onCommit={setBonus} />
           </label>

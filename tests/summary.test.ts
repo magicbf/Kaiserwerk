@@ -27,3 +27,15 @@ describe("checkAssets", () => {
     expect(out.map((i) => i.message.split(" ")[1])).toEqual(["gfx/b.dds", "music/s/two.ogg"]);
   });
 });
+
+import { checkEquipmentLinks } from "../shared/validate";
+describe("checkEquipmentLinks", () => {
+  it("finds broken and unreachable equipment", () => {
+    const game = [{ id: "infantry_equipment", isArchetype: true }, { id: "infantry_equipment_1", isArchetype: false }];
+    const mine = [{ id: "kw_a", isArchetype: true }, { id: "kw_a_1", isArchetype: false }];
+    const ok = checkEquipmentLinks(mine, [{ file: "t", id: "tech", equipments: ["kw_a_1"] }], [{ file: "u", unit: "x", keys: ["kw_a"] }], game);
+    expect(ok).toEqual([]);
+    const bad = checkEquipmentLinks(mine, [{ file: "t", id: "tech", equipments: ["nope"] }], [{ file: "u", unit: "x", keys: ["ghost"] }], game);
+    expect(bad.map((i) => i.level + ":" + i.message.split(" ")[0])).toEqual(["error:tech", "error:Unit", "warning:kw_a_1", "warning:No"]);
+  });
+});

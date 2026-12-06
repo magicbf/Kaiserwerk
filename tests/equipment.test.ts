@@ -52,3 +52,19 @@ describe("equipment", () => {
     expect(parseEquipment(removeEquipment(src, ["kw_rifle_2"])).map((e) => e.id)).toEqual(["kw_rifle", "kw_rifle_1"]);
   });
 });
+
+import { setTechList } from "../shared/tech.ts";
+import { checkEquipmentLinks } from "../shared/validate.ts";
+import { parseTechFile } from "../shared/tech.ts";
+describe("equipment is wired to technologies and units", () => {
+  it("a new line unlocked by a technology and used by a unit has no problems", () => {
+    const game = parseEquipment(GAME);
+    const eqSrc = appendBlock("", newLine(game[0], game[1], "kw_rifle"));
+    const techSrc = setTechList("technologies = {\n\tkw_tech = {\n\t\tresearch_cost = 1\n\t}\n}\n", "kw_tech", "enable_equipments", ["kw_rifle_1"]);
+    const techs = parseTechFile(techSrc).techs.map((t) => ({ file: "t", id: t.id, equipments: t.equipments }));
+    expect(techs[0].equipments).toEqual(["kw_rifle_1"]);
+    const mine = parseEquipment(eqSrc);
+    expect(checkEquipmentLinks(mine, techs, [{ file: "u", unit: "kw_inf", keys: ["kw_rifle"] }], game)).toEqual([]);
+    expect(checkEquipmentLinks(mine, [], [], game).map((i) => i.level)).toEqual(["warning", "warning"]);
+  });
+});

@@ -187,3 +187,26 @@ export function checkAssets(files: Map<string, string>, has: (rel: string) => bo
   }
   return out;
 }
+
+/** Equipment, technologies and unit types must point at things that exist, and new equipment must be reachable. */
+export function checkEquipmentLinks(
+  mineEq: { id: string; isArchetype: boolean }[],
+  techs: { file: string; id: string; equipments: string[] }[],
+  unitNeeds: { file: string; unit: string; keys: string[] }[],
+  gameEq: { id: string; isArchetype: boolean }[],
+): Issue[] {
+  const out: Issue[] = [];
+  const all = new Set([...mineEq, ...gameEq].map((e) => e.id));
+  const archetypes = new Set([...mineEq, ...gameEq].filter((e) => e.isArchetype).map((e) => e.id));
+  for (const t of techs) for (const id of t.equipments) if (!all.has(id)) out.push({ level: "error", file: t.file, message: `${t.id} unlocks equipment ${id}, which does not exist.`, hint: "Pick equipment from the list in the technology editor, or make it in Equipment." });
+  for (const u of unitNeeds) for (const k of u.keys) if (!archetypes.has(k) && !all.has(k)) out.push({ level: "error", file: u.file, message: `Unit ${u.unit} needs ${k}, which is not equipment.`, hint: "Give it equipment from the Equipment page." });
+  const unlocked = new Set(techs.flatMap((t) => t.equipments));
+  const used = new Set(unitNeeds.flatMap((u) => u.keys));
+  for (const e of mineEq) {
+    if (e.isArchetype) continue;
+    if (!unlocked.has(e.id) && !used.has(e.id)) out.push({ level: "warning", file: "common/units/equipment/kaiserwerk_equipment.txt", message: `${e.id} is not unlocked by any technology in your mod, so players cannot get it.`, hint: "Open Equipment and unlock it with a technology." });
+  }
+  const mineArch = mineEq.filter((e) => e.isArchetype);
+  for (const a of mineArch) if (!used.has(a.id)) out.push({ level: "warning", file: "common/units/equipment/kaiserwerk_equipment.txt", message: `No unit type uses ${a.id}, so nothing is built from it.`, hint: "Give it to a unit type in Equipment." });
+  return out;
+}

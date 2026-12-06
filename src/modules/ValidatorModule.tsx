@@ -6,6 +6,9 @@ import { parseFocusFile } from "../../shared/focus";
 import { parseStateFile } from "../../shared/hoi4";
 import { parseLocLines } from "../../shared/loc";
 import { parseFolders, parseTechFile } from "../../shared/tech";
+import { parseSubUnits } from "../../shared/divisions";
+import { EQUIPMENT_FILE, parseEquipment } from "../../shared/equipment";
+import { loadGameEquipment } from "../lib/equipment";
 import * as v from "../../shared/validate";
 import type { ModuleId } from "../lib/store";
 import { api } from "../lib/api";
@@ -149,6 +152,14 @@ export function ValidatorModule() {
         const d = dirs.get(rel.slice(0, rel.lastIndexOf("/")));
         return !!d && (d.has(l) || d.has(l.slice(l.lastIndexOf("/") + 1)));
       }));
+    }
+
+    // Equipment, technologies and units must agree with each other.
+    {
+      const mineEq = parseEquipment(all.get(EQUIPMENT_FILE) ?? "");
+      const techs = [...all].filter(([r]) => r.startsWith("common/technologies/") && r.endsWith(".txt")).flatMap(([file, t]) => parseTechFile(t).techs.map((x) => ({ file, id: x.id, equipments: x.equipments })));
+      const needs = parseSubUnits(all.get("common/units/kaiserwerk_units.txt") ?? "").map((u) => ({ file: "common/units/kaiserwerk_units.txt", unit: u.id, keys: Object.keys(u.need) }));
+      if (mineEq.length || techs.some((t) => t.equipments.length) || needs.some((n) => n.keys.length)) out.push(...v.checkEquipmentLinks(mineEq, techs, needs, await loadGameEquipment(game!)));
     }
 
     const rank = (i: v.Issue) => (i.level === "error" ? 0 : 1);
