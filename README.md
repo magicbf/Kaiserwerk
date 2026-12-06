@@ -1,35 +1,77 @@
-# Kaiserwerk
+<p align="center">
+  <img src="docs/assets/banner.png" alt="Kaiserwerk: mod studio for grand strategy" width="100%">
+</p>
 
-A free, open-source mod studio for Hearts of Iron IV on Windows 10/11. Kaiserwerk reads your own
-game install, DLCs and playset, and lets you build mods with visual editors instead of script files.
+<p align="center">
+  <a href="https://github.com/magicbf/Kaiserwerk/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/magicbf/Kaiserwerk?style=for-the-badge&color=C9A24A&labelColor=13243D"></a>
+  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-B3262E?style=for-the-badge&labelColor=13243D"></a>
+  <img alt="Platform: Windows 10/11" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-6F9BD1?style=for-the-badge&labelColor=13243D">
+  <img alt="Built with Tauri, Rust and React" src="https://img.shields.io/badge/Tauri%202-Rust%20%2B%20React-9FB0C6?style=for-the-badge&labelColor=13243D">
+</p>
 
-**Your game folder is read only.** Kaiserwerk never writes inside the install. Mods are written to
-`Documents\Paradox Interactive\Hearts of Iron IV\mod` when you export.
+<p align="center"><b>A free, open-source mod studio for Hearts of Iron IV.</b><br>
+Build countries, states, focus trees and technology with visual editors instead of hand-written script files.</p>
 
-## Status
+---
 
-Early development. Working now:
+## Why Kaiserwerk
 
-- Finds the game automatically: Steam (every library on any drive), GOG, Microsoft Store / Game Pass,
-  Paradox standalone, or a folder you pick.
-- Reads version, owned DLCs, local mods and the active launcher playset.
-- Interactive map with the exact provinces and states from your install: political, states,
-  provinces, terrain, population, resources, strategic regions and continents, with country and
-  state labels, search, and an inspector for provinces, states and countries.
+- **Your data, 1:1.** Every province, state, border, focus position and tech slot is read from *your* install, with your DLCs and mods. No bundled copy of the game that goes stale.
+- **Adapts to any setup.** Finds Steam (every library, any drive), GOG, Microsoft Store / Game Pass and Paradox standalone installs, or lets you pick a folder. It reads the game version, owned DLCs, local mods and your active launcher playset.
+- **Safe by design.** Your game folder is **read only**. Kaiserwerk never writes inside it. Mods are exported to `Documents\Paradox Interactive\Hearts of Iron IV\mod`.
+- **Stays current.** Signed installers and a built-in updater that pulls new versions from GitHub Releases.
+- **Free forever.** GPL-3.0, no accounts, no telemetry.
 
-## Stack
+## Features
 
-Tauri 2 (Rust core) + React/TypeScript. See the technical plan for the full design.
+| | Module | What you can do |
+| --- | --- | --- |
+| ✅ | **Map and state editor** | Interactive map with exact provinces and states. Political, states, provinces, terrain, population, resources, strategic regions and continents. Search, labels and an inspector. |
+| ✅ | **Countries and New country wizard** | Create a country step by step, or edit an existing one. |
+| ✅ | **Localisation** | Edit names and text in every game language. |
+| ✅ | **Focus tree editor** | Drag and arrange focuses, set prerequisites, mutual exclusions, costs and rewards on a canvas that resembles the game. |
+| ✅ | **Technology editor and wizard** | Research slots, categories and tech tree editing, with a guided wizard for new techs. |
+| ✅ | **Validator** | Catches broken references and mistakes before the game does. |
+| ✅ | **Auto-updates** | Signed releases delivered through the app. |
+| 🛠️ | Characters and leaders | Planned |
+| 🛠️ | Ideas and national spirits | Planned |
+| 🛠️ | Events and decisions | Planned |
+| 🛠️ | Click-built effects and conditions | Planned: build scripts from menus, no syntax to remember |
+| 🛠️ | Custom images | Planned |
+| 🛠️ | HOI4-style focus icon generator | Planned |
+| 🛠️ | Audio and music modding | Planned |
 
-| Folder | What |
-| --- | --- |
-| `src/` | React UI (shell, modules, WebGL map renderer) |
-| `shared/` | Types and the Paradox script parser shared by the UI and the dev bridge |
-| `src-tauri/` | Rust core: install locator, game info, map builder, write-safety guard |
-| `devbridge/` | Dev-only Vite plugin that serves the same read-only data so the UI runs in a browser |
-| `branding/` | Imperial Blue brand kit |
+## Screenshots
 
-## Develop
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/01-map-political.png" alt="Political map"><br><sub><b>Political map</b> of your install</sub></td>
+    <td width="50%"><img src="docs/screenshots/06-state-editor.png" alt="State editor"><br><sub><b>State editor</b></sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/08-focus-tree.png" alt="Focus tree editor"><br><sub><b>Focus tree editor</b></sub></td>
+    <td><img src="docs/screenshots/09-technology.png" alt="Technology editor"><br><sub><b>Technology editor</b></sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/07-new-country.png" alt="New country wizard"><br><sub><b>New country wizard</b></sub></td>
+    <td><img src="docs/screenshots/10-validator.png" alt="Validator"><br><sub><b>Validator</b></sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/02-states-brandenburg.png" alt="States view"><br><sub><b>States</b> with population and resources</sub></td>
+    <td><img src="docs/screenshots/05-game-dlcs.png" alt="Game and DLCs"><br><sub><b>Game and DLCs</b> detected automatically</sub></td>
+  </tr>
+</table>
+
+## Install
+
+1. Download the **`Kaiserwerk_<version>_x64-setup.exe`** installer from the [latest release](https://github.com/magicbf/Kaiserwerk/releases/latest).
+2. Run the installer. Windows 10 or 11, 64-bit.
+3. Start Kaiserwerk. It finds Hearts of Iron IV on its own; if not, point it at the game folder.
+4. Future updates arrive inside the app.
+
+> Windows SmartScreen may warn on first run while the app is new. Choose **More info, Run anyway**.
+
+## Build from source
 
 Needs Node 20+. The desktop app also needs Rust (stable, MSVC) and the Visual Studio C++ Build Tools.
 
@@ -40,9 +82,18 @@ npm run tauri dev    # desktop app
 npm test             # parser tests + a read-only smoke test against your install
 ```
 
-`KW_GAME_DIR` forces a specific game folder. `node scripts/screenshot.mjs` captures UI screenshots
-with Microsoft Edge while `npm run dev` is running.
+`KW_GAME_DIR` forces a specific game folder. `node scripts/screenshot.mjs` captures UI screenshots with Microsoft Edge while `npm run dev` is running.
+
+| Folder | What |
+| --- | --- |
+| `src/` | React UI (shell, modules, WebGL map renderer) |
+| `shared/` | Types and the Paradox script parser shared by the UI and the dev bridge |
+| `src-tauri/` | Rust core: install locator, game info, map builder, write-safety guard |
+| `devbridge/` | Dev-only Vite plugin that serves the same read-only data so the UI runs in a browser |
+| `branding/` | Imperial Blue brand kit |
 
 ## License
 
-Kaiserwerk is free software under the GNU General Public License v3.0 (see [LICENSE](LICENSE)). Hearts of Iron IV is a trademark of Paradox Interactive; Kaiserwerk is an unofficial fan tool and ships no game files.
+Kaiserwerk is free software under the [GNU General Public License v3.0](LICENSE).
+
+*Hearts of Iron IV is a trademark of Paradox Interactive. Kaiserwerk is an unofficial fan tool and ships no game files.*
