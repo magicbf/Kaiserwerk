@@ -28,6 +28,8 @@ async function bridge(path: string, params: Record<string, string | string[]> = 
 export interface ModFile {
   path: string;
   content: string;
+  /** content is base64 (images such as flags) */
+  base64?: boolean;
 }
 
 async function post<T>(path: string, game: string, body: unknown): Promise<T> {

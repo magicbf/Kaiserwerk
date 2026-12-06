@@ -7,6 +7,8 @@ import { hoi4UserDir, readInstall } from "./detect.ts";
 export interface ModFile {
   path: string;
   content: string;
+  /** content is base64 (images such as flags) */
+  base64?: boolean;
 }
 
 // KW_MOD_ROOT lets the dev bridge run against a scratch folder for testing.
@@ -53,10 +55,10 @@ export function descriptorText(name: string, version: string, supported: string,
   return t;
 }
 
-function atomicWrite(target: string, content: string) {
+function atomicWrite(target: string, content: string | Buffer) {
   fs.mkdirSync(path.dirname(target), { recursive: true });
   const tmp = target.replace(/\.[^.\\/]*$/, "") + ".kwtmp";
-  fs.writeFileSync(tmp, content, "utf8");
+  fs.writeFileSync(tmp, content);
   fs.renameSync(tmp, target);
 }
 
@@ -73,6 +75,7 @@ export function createMod(game: string, name: string, tags: string[]) {
 }
 
 const TEXT_EXT = new Set([".txt", ".yml", ".mod", ".csv", ".gui", ".gfx", ".asset"]);
+const BIN_EXT = new Set([".tga", ".dds", ".png"]);
 
 export function readFiles(game: string, modPath: string, prefix: string): ModFile[] {
   const dir = modDir(modPath, game);
@@ -92,6 +95,8 @@ export function readFiles(game: string, modPath: string, prefix: string): ModFil
       if (e.isDirectory()) stack.push(p);
       else if (TEXT_EXT.has(path.extname(e.name).toLowerCase()))
         out.push({ path: path.relative(dir, p).replace(/\\/g, "/"), content: fs.readFileSync(p, "utf8") });
+      else if (BIN_EXT.has(path.extname(e.name).toLowerCase()))
+        out.push({ path: path.relative(dir, p).replace(/\\/g, "/"), content: fs.readFileSync(p).toString("base64"), base64: true });
     }
   }
   return out.sort((a, b) => a.path.localeCompare(b.path));
@@ -101,7 +106,7 @@ export function writeFiles(game: string, modPath: string, files: ModFile[], dele
   const dir = modDir(modPath, game);
   const targets = files.map((f) => {
     relOk(f.path);
-    return [checkedWritePath(path.join(dir, f.path), game), f.content] as const;
+    return [checkedWritePath(path.join(dir, f.path), game), f.base64 ? Buffer.from(f.content, "base64") : f.content] as const;
   });
   const dels = deletes.map((d) => {
     relOk(d);

@@ -14,7 +14,8 @@ import * as se from "../../shared/stateEdit";
 import type { MapMeta, StateInfo } from "../../shared/types";
 import { useProject } from "./project";
 
-export const STATE_LOC_FILE = "localisation/english/kaiserwerk_states_l_english.yml";
+// The replace folder lets these names override the game's own keys as well as add new ones.
+export const STATE_LOC_FILE = "localisation/english/replace/kaiserwerk_states_l_english.yml";
 
 export const STATE_CATEGORIES = ["wasteland", "enclave", "tiny_island", "pastoral", "small_island", "rural", "town", "large_town", "city", "large_city", "metropolis", "megalopolis"];
 export const STATE_BUILDINGS = [

@@ -191,7 +191,7 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
     if (!p.size) return 0;
     setSaving(true);
     try {
-      const files = [...p].filter(([, v]) => v !== null).map(([path, content]) => ({ path, content: content as string }));
+      const files = [...p].filter(([, v]) => v !== null).map(([path, content]) => ({ path, content: content as string, base64: isBinary(path) }));
       const deletes = [...p].filter(([, v]) => v === null).map(([path]) => path);
       const n = await api.modWriteFiles(game, mod.path, files, deletes);
       setSaved((s) => {
@@ -268,6 +268,9 @@ export function useProject(): ProjectCtx {
 }
 
 /** All mod files under a folder, with pending edits applied (null entries removed). */
+/** Image files are held as base64 text inside the project. */
+export const isBinary = (rel: string) => /\.(tga|dds|png)$/i.test(rel);
+
 export function modFilesUnder(p: Pick<ProjectCtx, "saved" | "pending">, prefix: string): Map<string, string> {
   const out = new Map<string, string>();
   for (const [k, v] of p.saved) if (k.startsWith(prefix)) out.set(k, v);

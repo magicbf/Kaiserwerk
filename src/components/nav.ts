@@ -49,7 +49,7 @@ export const NAV: NavGroup[] = [
   {
     title: "Wizards",
     items: [
-      { id: "wiz-country", label: "New country", icon: WandSparkles },
+      { id: "wiz-country", label: "New country", icon: WandSparkles, ready: true },
       { id: "wiz-tech", label: "New technology", icon: Lightbulb },
       { id: "wiz-focus", label: "New focus tree", icon: GitBranchPlus },
     ],

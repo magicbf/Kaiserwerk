@@ -911,3 +911,72 @@ input.input[type="number"] {
 .inspector .field .val .input:not([style]) {
   width: 130px;
 }
+
+/* Wizards */
+.cards.wizard {
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+}
+.card .field .val {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.card .field .val .input {
+  flex: 1 1 140px;
+}
+.good {
+  color: var(--kw-state-success);
+  font-size: 12px;
+}
+.bad {
+  color: #e0656b;
+  font-size: 12px;
+}
+.swatchpick {
+  width: 34px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--kw-line-strong);
+  border-radius: var(--kw-radius-sm);
+  background: none;
+  cursor: pointer;
+}
+.flagcanvas {
+  image-rendering: pixelated;
+  border: 1px solid var(--kw-line-strong);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.pillrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.pill.selectable.on {
+  border-color: var(--kw-brand-gold);
+  color: var(--kw-brand-gold);
+}
+.popbar {
+  display: flex;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  margin: 6px 0 12px;
+}
+.ideo-democratic { background: #3c74c9; }
+.ideo-communism { background: #b3262e; }
+.ideo-fascism { background: #8a6a3c; }
+.ideo-neutrality { background: #7d7d7d; }
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--kw-text-secondary);
+  margin-top: 6px;
+}
+.card input[type="range"] {
+  flex: 1;
+  accent-color: var(--kw-brand-gold);
+}

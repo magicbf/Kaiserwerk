@@ -2,6 +2,7 @@ import { Shell } from "./components/Shell";
 import { useApp } from "./lib/store";
 import { GameModule } from "./modules/GameModule";
 import { MapModule } from "./modules/MapModule";
+import { NewCountryModule } from "./modules/NewCountryModule";
 import { ModModule } from "./modules/ModModule";
 import { OverviewModule } from "./modules/OverviewModule";
 import { Placeholder } from "./modules/Placeholder";
@@ -24,6 +25,8 @@ function Current() {
       return <MapModule initialMode="regions" level="province" />;
     case "countries":
       return <MapModule initialMode="political" level="country" />;
+    case "wiz-country":
+      return <NewCountryModule />;
     case "settings":
       return <SettingsModule />;
     default:

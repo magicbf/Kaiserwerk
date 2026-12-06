@@ -291,3 +291,10 @@ export function getItems(src: string, path: string[]): string[] {
   if (!n || n.value.kind !== "block") return [];
   return n.value.entries.filter((e) => e.key === null && e.value.kind === "scalar").map((e) => (e.value as { text: string }).text);
 }
+
+/** Set `key = <raw text>` at `path`, e.g. a colour block `{ 10 20 30 }`. */
+export function setRaw(src: string, path: string[], raw: string): string {
+  const n = find(parseSpans(src), path);
+  if (n) return src.slice(0, n.value.s) + raw + src.slice(n.value.e);
+  return addEntry(src, path.slice(0, -1), path[path.length - 1], raw);
+}

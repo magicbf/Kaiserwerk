@@ -9,6 +9,7 @@ import { useProject } from "../lib/project";
 import { useWorld } from "../lib/world";
 import { useStateOps } from "../lib/stateOps";
 import { ProvinceEdit, StateEditor } from "./StateEditor";
+import { CountryEditor } from "./CountryEditor";
 
 export type PickLevel = "province" | "state" | "country";
 type Selection = { kind: "province"; id: number } | { kind: "state"; id: number } | { kind: "country"; tag: string } | null;
@@ -282,7 +283,9 @@ function MapView({ data, meta, initialMode, initialLevel }: { data: MapData; met
     }
     if (/^\d+$/.test(q) && provById.has(Number(q)))
       out.push({ label: `Province ${q}`, sub: provById.get(Number(q))!.terrain, go: () => { setLevel("province"); setSel({ kind: "province", id: Number(q) }); focusProvinces([Number(q)], 6); } });
-    return out.slice(0, 12);
+    // An exact tag or id match goes first.
+    const exact = (r: (typeof out)[number]) => r.sub.toLowerCase() === q || r.sub.toLowerCase() === `state ${q}`;
+    return [...out.filter(exact), ...out.filter((r) => !exact(r))].slice(0, 12);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, meta, provById, cLabels]);
 
@@ -402,6 +405,9 @@ function MapView({ data, meta, initialMode, initialLevel }: { data: MapData; met
       </div>
       <datalist id="kw-tags">
         {meta.countries.map((c) => <option key={c.tag} value={c.tag}>{c.name}</option>)}
+      </datalist>
+      <datalist id="kw-states-all">
+        {meta.states.map((s) => <option key={s.id} value={String(s.id)}>{s.name}</option>)}
       </datalist>
       <Inspector
         sel={sel}
@@ -582,6 +588,12 @@ function Inspector(props: InspectorProps) {
   }
 
   const c = countryByTag.get(sel.tag);
+  if (edit && c)
+    return (
+      <aside className="inspector">
+        <CountryEditor c={c} states={meta.states} onSelectState={(id) => onSelect({ kind: "state", id }, true)} />
+      </aside>
+    );
   const owned = meta.states.filter((s) => s.owner === sel.tag);
   const cored = meta.states.filter((s) => s.cores.includes(sel.tag));
   const pop = owned.reduce((a, s) => a + s.manpower, 0);

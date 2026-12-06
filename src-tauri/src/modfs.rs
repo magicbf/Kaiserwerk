@@ -12,6 +12,44 @@ pub struct ModFile {
     /// path relative to the mod folder, forward slashes
     pub path: String,
     pub content: String,
+    /// content is base64 (images such as flags)
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub base64: bool,
+}
+
+const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+pub fn b64_encode(data: &[u8]) -> String {
+    let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
+    for c in data.chunks(3) {
+        let n = (c[0] as u32) << 16 | (*c.get(1).unwrap_or(&0) as u32) << 8 | *c.get(2).unwrap_or(&0) as u32;
+        for i in 0..4 {
+            if i <= c.len() {
+                out.push(B64[(n >> (18 - 6 * i) & 63) as usize] as char);
+            } else {
+                out.push('=');
+            }
+        }
+    }
+    out
+}
+
+pub fn b64_decode(s: &str) -> Result<Vec<u8>, String> {
+    let mut out = Vec::with_capacity(s.len() * 3 / 4);
+    let (mut acc, mut bits) = (0u32, 0u32);
+    for ch in s.bytes() {
+        if ch == b'=' || ch.is_ascii_whitespace() {
+            continue;
+        }
+        let v = B64.iter().position(|&b| b == ch).ok_or("invalid base64")? as u32;
+        acc = acc << 6 | v;
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            out.push((acc >> bits & 0xff) as u8);
+        }
+    }
+    Ok(out)
 }
 
 #[derive(Serialize, Clone, Debug)]
@@ -119,12 +157,14 @@ pub fn read_files(game: &Path, mod_path: &str, prefix: &str) -> Result<Vec<ModFi
                 continue;
             }
             let ext = p.extension().map(|x| x.to_string_lossy().to_lowercase()).unwrap_or_default();
-            if !["txt", "yml", "mod", "csv", "gui", "gfx", "asset"].contains(&ext.as_str()) {
+            let binary = ["tga", "dds", "png"].contains(&ext.as_str());
+            if !binary && !["txt", "yml", "mod", "csv", "gui", "gfx", "asset"].contains(&ext.as_str()) {
                 continue;
             }
             let bytes = fs::read(&p).map_err(|e| format!("{}: {e}", p.display()))?;
             let rel = p.strip_prefix(&dir).unwrap_or(&p).to_string_lossy().replace('\\', "/");
-            out.push(ModFile { path: rel, content: String::from_utf8_lossy(&bytes).into_owned() });
+            let content = if binary { b64_encode(&bytes) } else { String::from_utf8_lossy(&bytes).into_owned() };
+            out.push(ModFile { path: rel, content, base64: binary });
         }
     }
     out.sort_by(|a, b| a.path.cmp(&b.path));
@@ -137,7 +177,8 @@ pub fn write_files(game: &Path, mod_path: &str, files: &[ModFile], deletes: &[St
     let mut targets = Vec::new();
     for f in files {
         rel_ok(&f.path)?;
-        targets.push((guard(&dir.join(&f.path), game)?, f.content.as_bytes()));
+        let bytes = if f.base64 { b64_decode(&f.content)? } else { f.content.clone().into_bytes() };
+        targets.push((guard(&dir.join(&f.path), game)?, bytes));
     }
     let mut dels = Vec::new();
     for d in deletes {
@@ -196,6 +237,15 @@ pub fn list_game_files(game: &Path, rel_dir: &str) -> Result<Vec<String>, String
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn base64_roundtrip() {
+        for n in 0..20usize {
+            let data: Vec<u8> = (0..n as u8).map(|i| i.wrapping_mul(37)).collect();
+            assert_eq!(b64_decode(&b64_encode(&data)).unwrap(), data);
+        }
+        assert_eq!(b64_encode(b"Man"), "TWFu");
+        assert_eq!(b64_encode(b"Ma"), "TWE=");
+    }
     #[test]
     fn descriptor_and_names() {
         assert_eq!(sanitize_folder("Der Große Krieg!"), "der_gro_e_krieg");
