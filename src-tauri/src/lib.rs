@@ -89,6 +89,11 @@ async fn game_read_file(game: String, rel: String) -> Result<String, String> {
 }
 
 #[tauri::command]
+async fn game_read_binary(game: String, rel: String) -> Result<String, String> {
+    modfs::read_game_binary(&game_dir(&game)?, &rel)
+}
+
+#[tauri::command]
 async fn game_list_files(game: String, rel_dir: String) -> Result<Vec<String>, String> {
     modfs::list_game_files(&game_dir(&game)?, &rel_dir)
 }
@@ -138,6 +143,7 @@ pub fn run() {
             mod_read_files,
             mod_write_files,
             game_read_file,
+            game_read_binary,
             game_list_files,
             loc_languages,
             loc_search,

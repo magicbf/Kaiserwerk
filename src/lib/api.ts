@@ -83,6 +83,14 @@ export const api = {
     if (inTauri) return tauriInvoke("game_read_file", { game, rel });
     return post("game-read-file", game, { rel });
   },
+  /** A game file as bytes (images), read only. */
+  async gameReadBinary(game: string, rel: string): Promise<Uint8Array> {
+    const b64: string = inTauri ? await tauriInvoke("game_read_binary", { game, rel }) : await post("game-read-binary", game, { rel });
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  },
   async gameListFiles(game: string, relDir: string): Promise<string[]> {
     if (inTauri) return tauriInvoke("game_list_files", { game, relDir });
     return post("game-list-files", game, { relDir });

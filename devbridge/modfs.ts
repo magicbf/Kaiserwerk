@@ -129,6 +129,12 @@ export function readGameFile(game: string, rel: string): string {
   return fs.readFileSync(path.join(game, rel), "utf8");
 }
 
+/** A game file as base64 (images, sounds), read only. */
+export function readGameBinary(game: string, rel: string): string {
+  relOk(rel);
+  return fs.readFileSync(path.join(game, rel)).toString("base64");
+}
+
 export function listGameFiles(game: string, relDir: string): string[] {
   relOk(relDir);
   return fs

@@ -6,6 +6,7 @@ import { parseLocLines, locToText } from "../../shared/loc";
 import { setLocKey } from "../../shared/stateEdit";
 import { api } from "../lib/api";
 import { modFilesUnder, useProject } from "../lib/project";
+import { useSprites } from "../lib/sprites";
 import { useApp } from "../lib/store";
 import { ScriptBuilder } from "../components/ScriptBuilder";
 import { CommitInput } from "./StateEditor";
@@ -273,6 +274,7 @@ export function FocusModule({ startNew = false }: { startNew?: boolean }) {
 
   const ro = !editable;
   const allIds = focuses.map((f) => f.id);
+  const icons = useSprites(focuses.map((f) => f.icon));
   const sugg = useMemo(() => ({ focus: allIds }), [allIds.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
@@ -353,7 +355,11 @@ export function FocusModule({ startNew = false }: { startNew?: boolean }) {
                     <g key={f.id} className={`fnode ${sel === f.id ? "sel" : ""} ${ghost?.id === f.id ? "drag" : ""} ${f.shared ? "shared" : ""}`} transform={`translate(${x},${y})`} onPointerDown={(e) => onDown(e, f.id)}>
                       <title>{`${name}\n${f.id} · ${f.cost * 7} days`}</title>
                       <rect x={-30} y={4} width={60} height={52} rx={6} className="ficon" />
-                      <text y={38} textAnchor="middle" className="finit">{(name.match(/\b\w/g) ?? ["?"]).slice(0, 2).join("").toUpperCase()}</text>
+                      {icons.get(f.icon) ? (
+                        <image href={icons.get(f.icon)} x={-29} y={5} width={58} height={50} preserveAspectRatio="xMidYMid slice" />
+                      ) : (
+                        <text y={38} textAnchor="middle" className="finit">{(name.match(/\b\w/g) ?? ["?"]).slice(0, 2).join("").toUpperCase()}</text>
+                      )}
                       <rect x={-46} y={60} width={92} height={30} rx={3} className="flabel" />
                       <foreignObject x={-46} y={60} width={92} height={30}>
                         <div className="fname">{name}</div>

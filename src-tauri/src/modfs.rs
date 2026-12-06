@@ -220,6 +220,13 @@ pub fn read_game_file(game: &Path, rel: &str) -> Result<String, String> {
     fs::read(&p).map(|b| String::from_utf8_lossy(&b).into_owned()).map_err(|e| format!("{}: {e}", p.display()))
 }
 
+/// A game file as base64 (images, sounds), read only.
+pub fn read_game_binary(game: &Path, rel: &str) -> Result<String, String> {
+    rel_ok(rel)?;
+    let p = game.join(rel);
+    fs::read(&p).map(|b| b64_encode(&b)).map_err(|e| format!("{}: {e}", p.display()))
+}
+
 /// List game files under a folder (relative paths), read only.
 pub fn list_game_files(game: &Path, rel_dir: &str) -> Result<Vec<String>, String> {
     rel_ok(rel_dir)?;
