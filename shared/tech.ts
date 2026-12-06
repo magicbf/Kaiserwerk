@@ -200,9 +200,20 @@ export function removeTechFromFolder(src: string, id: string, folder: string): s
 
 /** Replace all `path = { leads_to_tech = X }` entries. */
 export function setPaths(src: string, id: string, paths: TechPath[]): string {
+  const block = (p: TechPath, ind: string) => `path = {\n${ind}\tleads_to_tech = ${p.to}\n${ind}\tresearch_cost_coeff = ${p.coeff}\n${ind}}`;
   return editTech(src, id, (m, k) => {
+    const tech = parseSpans(m).entries[0].value as SBlock;
+    const old = tech.entries.filter((e) => lc(e.key) === "path" && e.value.kind === "block");
+    const oldTo = old.map((e) => scalar(e.value as SBlock, "leads_to_tech"));
+    // Only appending: put the new paths right after the last existing one, so nothing else moves.
+    if (old.length && oldTo.every((t, i) => paths[i]?.to === t) && paths.length > old.length) {
+      const last = old[old.length - 1];
+      const ind = m.slice(lineStart(m, last.s), last.s);
+      const add = paths.slice(old.length).map((p) => `\n${ind}${block(p, ind)}`).join("");
+      return m.slice(0, last.e) + add + m.slice(last.e);
+    }
     m = removeEntries(m, [k], "path");
-    for (const p of paths) m = addEntry(m, [k], "path", `{\n\t\t\tleads_to_tech = ${p.to}\n\t\t\tresearch_cost_coeff = ${p.coeff}\n\t\t}`);
+    for (const p of paths) m = addEntry(m, [k], null, block(p, "\t\t"));
     return m;
   });
 }
@@ -299,20 +310,24 @@ export function removeTech(src: string, id: string): string {
 }
 
 export function newTechFile(): string {
-  return ["technologies = {", "", "\t@1936 = 2", "\t@1938 = 4", "\t@1940 = 8", "\t@1942 = 12", "\t@1944 = 16", "", "}", ""].join("\n");
+  // The same year rows the game's own files use.
+  const years: [number, number][] = [[1918, 0], [1924, 1], [1936, 2], [1938, 4], [1939, 6], [1940, 8], [1941, 10], [1942, 12], [1943, 14], [1944, 16], [1945, 18], [1946, 20]];
+  return ["technologies = {", "", ...years.map(([y, v]) => `\t@${y} = ${v}`), "", "}", ""].join("\n");
 }
 
-/** Folder names from common/technology_tags (technology_folders = { name = { ... } }). */
-export function parseFolders(src: string): { name: string; ledger: string; dlc: string | null }[] {
+/** Folder names from common/technology_tags (technology_folders = { name = { ... } }).
+ * `dlc` is a DLC the folder needs; `withoutDlc` a DLC that replaces it. */
+export function parseFolders(src: string): { name: string; ledger: string; dlc: string | null; withoutDlc: string | null }[] {
   const root = parseSpans(src);
-  const out: { name: string; ledger: string; dlc: string | null }[] = [];
+  const out: { name: string; ledger: string; dlc: string | null; withoutDlc: string | null }[] = [];
   for (const e of root.entries) {
     if (lc(e.key) !== "technology_folders" || e.value.kind !== "block") continue;
     for (const f of e.value.entries) {
       if (!f.key || f.value.kind !== "block") continue;
       const body = src.slice(f.value.open, f.value.close);
-      const dlc = /\bnot\s*=\s*\{[^}]*has_dlc/i.test(body) ? null : (/has_dlc\s*=\s*"([^"]+)"/.exec(body)?.[1] ?? null);
-      out.push({ name: f.key, ledger: scalar(f.value, "ledger") ?? "", dlc });
+      const not = /\bnot\s*=\s*\{[^}]*has_dlc\s*=\s*"([^"]+)"/i.exec(body);
+      const dlc = not ? null : (/has_dlc\s*=\s*"([^"]+)"/.exec(body)?.[1] ?? null);
+      out.push({ name: f.key, ledger: scalar(f.value, "ledger") ?? "", dlc, withoutDlc: not?.[1] ?? null });
     }
   }
   return out;

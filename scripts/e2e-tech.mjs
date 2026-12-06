@@ -1,0 +1,46 @@
+// End-to-end check of the technology editor. Needs a dev server on :1421 started with KW_MOD_ROOT set to a scratch folder (it creates a mod there).
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ channel: "msedge", args: ["--use-angle=d3d11"] });
+const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+page.on("pageerror", (e) => console.log("PAGEERROR", e.message));
+await page.goto("http://localhost:1421/");
+await page.locator(".nav-item", { hasText: "Overview" }).click();
+const name = `Tech E2E ${Date.now() % 100000}`;
+await page.getByPlaceholder("Der Grosse Krieg").fill(name);
+await page.getByRole("button", { name: "Create mod" }).click();
+await page.waitForTimeout(1500);
+await page.locator(".nav-item", { hasText: "Technology & research" }).click();
+await page.locator(".tnode").first().waitFor({ timeout: 60000 });
+await page.waitForTimeout(800);
+// Select Support Weapons II, change its cost, move it one column right.
+await page.locator(".files button", { hasText: "Infantry" }).first().click();
+await page.waitForTimeout(800);
+const node = page.locator(".tnode", { hasText: "Support Weapons" }).nth(1);
+const b = await node.boundingBox();
+await page.mouse.click(b.x + 30, b.y + b.height / 2);
+await page.waitForTimeout(400);
+console.log("selected", await page.locator(".inspector .sub.mono").textContent());
+const cost = page.locator(".numgrid label", { hasText: "Research cost" }).locator("input");
+await cost.fill("2.5");
+await cost.press("Enter");
+await page.waitForTimeout(500);
+await page.mouse.move(b.x + 30, b.y + b.height / 2);
+await page.mouse.down();
+await page.mouse.move(b.x + 80, b.y + b.height / 2, { steps: 5 });
+await page.mouse.move(b.x + 30 + 92 * 0.85 * 3, b.y + b.height / 2, { steps: 5 });
+await page.mouse.up();
+await page.waitForTimeout(800);
+// Add a follow-up technology through the wizard.
+await page.getByRole("button", { name: "New technology" }).first().click();
+await page.getByPlaceholder("Improved Rifles").fill("Kaiserwerk Rifles");
+await page.getByPlaceholder("infantry_weapons1").fill("support_weapons2");
+await page.locator(".formgrid textarea").last().fill("category_light_infantry = {\n\tsoft_attack = 0.07\n}");
+await page.getByRole("button", { name: "Create technology" }).click();
+await page.waitForTimeout(1200);
+console.log("new selected", await page.locator(".inspector .sub.mono").textContent());
+console.log("undo label", await page.locator(".topbar button[title^='Undo']").getAttribute("title").catch(() => null));
+await page.screenshot({ path: process.argv[2] ?? "docs/screenshots/09-technology.png" });
+await page.keyboard.press("Control+s");
+await page.waitForTimeout(1500);
+console.log("mod", name);
+await browser.close();

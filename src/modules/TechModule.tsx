@@ -36,7 +36,7 @@ const idFromName = (s: string) =>
     .slice(0, 48);
 
 export function TechModule({ startNew = false }: { startNew?: boolean }) {
-  const { settings, setModule } = useApp();
+  const { settings, setModule, game: gameInfo } = useApp();
   const game = settings.gamePath;
   const p = useProject();
   const editable = !!p.mod;
@@ -94,15 +94,19 @@ export function TechModule({ startNew = false }: { startNew?: boolean }) {
     const declared = tagsText ? tx.parseFolders(tagsText) : [];
     const count = new Map<string, number>();
     for (const e of entries) for (const f of e.tech.folders) count.set(f.name, (count.get(f.name) ?? 0) + 1);
-    const list = declared.filter((f) => count.has(f.name) || modFiles.length);
-    for (const name of count.keys()) if (!list.some((f) => f.name === name)) list.push({ name, ledger: "", dlc: null });
-    return list.map((f) => ({ ...f, count: count.get(f.name) ?? 0 }));
-  }, [tagsText, entries, modFiles.length]);
+    // Doctrine folders live in common/doctrines now, so hide folders this editor has nothing in.
+    const list = declared.filter((f) => count.has(f.name));
+    for (const name of count.keys()) if (!list.some((f) => f.name === name)) list.push({ name, ledger: "", dlc: null, withoutDlc: null });
+    // Which folders the game shows with the DLCs this install has.
+    const owned = new Set([...(gameInfo?.dlcs ?? []).map((d) => d.name), ...(gameInfo?.integratedDlcs ?? [])].map((n) => n.toLowerCase()).filter((n) => !(gameInfo?.disabledDlcs ?? []).some((x) => x.toLowerCase() === n)));
+    const has = (d: string) => [...owned].some((n) => n.includes(d.toLowerCase()));
+    return list.map((f) => ({ ...f, count: count.get(f.name) ?? 0, active: (!f.dlc || has(f.dlc)) && (!f.withoutDlc || !has(f.withoutDlc)) }));
+  }, [tagsText, entries, modFiles.length, gameInfo]);
   const categories = useMemo(() => (tagsText ? tx.parseCategories(tagsText) : []), [tagsText]);
 
   useEffect(() => {
-    if (!folder && folders.length) setFolder(folders.find((f) => f.count && !f.dlc)?.name ?? folders[0].name);
-  }, [folders, folder]);
+    if (!folder && folders.length && entries.length) setFolder(folders.find((f) => f.count && f.active)?.name ?? folders[0].name);
+  }, [folders, folder, entries.length]);
 
   // Technologies placed in the open folder.
   const inFolder = useMemo(
@@ -270,7 +274,11 @@ export function TechModule({ startNew = false }: { startNew?: boolean }) {
 
   const rows = useMemo(() => {
     const ys = [...new Set(inFolder.map((e) => e.at.y))].sort((a, b) => a - b);
-    return ys.map((y) => ({ y, label: yearOf.get(y) ?? "" }));
+    // Label a row by the @year constant its technologies use; fall back to the shared table.
+    return ys.map((y) => {
+      const raw = inFolder.find((e) => e.at.y === y && /^@\d{4}$/.test(e.at.yRaw))?.at.yRaw;
+      return { y, label: raw ? raw.slice(1) : (yearOf.get(y) ?? "") };
+    });
   }, [inFolder, yearOf]);
 
   // ---- adding technologies
@@ -285,7 +293,9 @@ export function TechModule({ startNew = false }: { startNew?: boolean }) {
     const pAt = parent?.tech.folders.find((f) => f.name === opts.folder);
     const x = opts.x ?? pAt?.x ?? 0;
     const y = opts.y ?? (pAt ? pAt.y + 2 : bounds.maxY + 2);
-    const year = opts.startYear ?? Number(yearOf.get(y) ?? 1936);
+    // A follow-up's year is the row it lands in, read from its parent's file.
+    const parentYear = parent ? Object.entries(parent.vars).find(([k, v]) => v === y && /^@\d{4}$/.test(k))?.[0].slice(1) : undefined;
+    const year = parentYear ? Number(parentYear) : (opts.startYear ?? Number(yearOf.get(y) ?? 1936));
     const fns: Record<string, (t: string) => string> = {
       [KW_FILE]: (t) => {
         const vars = tx.parseTechFile(t).vars;
@@ -333,9 +343,11 @@ export function TechModule({ startNew = false }: { startNew?: boolean }) {
               {shownFolders
                 .filter((f) => f.ledger === l)
                 .map((f) => (
-                  <button key={f.name} className={f.name === folder && !creating ? "on" : ""} onClick={() => { setFolder(f.name); setCreating(false); }} title={f.name}>
+                  <button key={f.name} className={`${f.name === folder && !creating ? "on" : ""} ${f.active ? "" : "inactive"}`} onClick={() => { setFolder(f.name); setCreating(false); }}
+                    title={f.active ? f.name : `${f.name}: not shown in your game (${f.dlc ? `needs ${f.dlc}` : `replaced by ${f.withoutDlc}`})`}>
                     {folderName(f.name)} <span className="muted" style={{ fontSize: 11 }}>{f.count}</span>
                     {f.dlc && <span className="dlcmark" title={`Needs ${f.dlc}`}>{f.dlc.split(" ").map((w) => w[0]).join("")}</span>}
+                    {f.withoutDlc && <span className="dlcmark" title={`Without ${f.withoutDlc}`}>old</span>}
                   </button>
                 ))}
             </div>
@@ -463,7 +475,11 @@ export function TechModule({ startNew = false }: { startNew?: boolean }) {
                     <label><span>Column</span><CommitInput type="number" width={64} value={at.x} onCommit={(v) => move(Number(v) || 0, at.y)} /></label>
                     <label><span>Row</span>
                       <select className="input" style={{ width: 80 }} disabled={ro} value={at.y} onChange={(e) => move(at.x, Number(e.target.value))}>
-                        {[...new Set([...yearOf.keys(), at.y])].sort((a, b) => a - b).map((y) => <option key={y} value={y}>{yearOf.get(y) ?? `row ${y}`}</option>)}
+                        {(() => {
+                          // This file's own @year constants name the rows.
+                          const own = new Map(Object.entries(selEntry.vars).filter(([k]) => /^@\d{4}$/.test(k)).map(([k, v]) => [v, k.slice(1)] as const));
+                          return [...new Set([...own.keys(), at.y])].sort((a, b) => a - b).map((y) => <option key={y} value={y}>{own.get(y) ?? yearOf.get(y) ?? `row ${y}`}</option>);
+                        })()}
                       </select>
                     </label>
                   </>

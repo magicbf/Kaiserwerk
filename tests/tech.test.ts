@@ -82,6 +82,13 @@ describe("technologies", () => {
     expect(b.bonuses).toBe("category_cavalry = {\n\tsoft_attack = 0.1\n}");
     expect(t).toContain("# cheap");
   });
+  it("appends a path right after the existing one", () => {
+    const t = tx.setPaths(SRC, "tech_a", [{ to: "tech_b", coeff: 1 }, { to: "tech_c", coeff: 1 }]);
+    const lines = t.split("\n");
+    const i = lines.findIndex((l) => l.includes("leads_to_tech = tech_c"));
+    expect(lines[i - 4]).toContain("leads_to_tech = tech_b");
+    expect(lines.length).toBe(SRC.split("\n").length + 4);
+  });
   it("adds and removes techs with their links", () => {
     let t = tx.addTech(SRC, "tech_d", tx.newTechText({ id: "tech_d", folder: "infantry_folder", x: 6, y: "@1938" }));
     expect(tx.parseTechFile(t).techs.map((x) => x.id)).toEqual(["tech_a", "tech_b", "tech_c", "tech_d"]);

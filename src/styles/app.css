@@ -1293,3 +1293,6 @@ textarea.input.script {
   color: #e0656b;
   font-size: 11px;
 }
+.filepanel .files button.inactive {
+  opacity: 0.45;
+}
