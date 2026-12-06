@@ -10,6 +10,8 @@ import { CharactersModule } from "./modules/CharactersModule";
 import { IdeasModule } from "./modules/IdeasModule";
 import { EventsModule } from "./modules/EventsModule";
 const ModelsModule = lazy(() => import("./modules/ModelsModule").then((m) => ({ default: m.ModelsModule })));
+import { EquipmentModule } from "./modules/EquipmentModule";
+import { DoctrinesModule } from "./modules/DoctrinesModule";
 import { UnitsModule } from "./modules/UnitsModule";
 import { DecisionsModule } from "./modules/DecisionsModule";
 import { RadioModule } from "./modules/RadioModule";
@@ -53,6 +55,10 @@ function Current() {
       return <Suspense fallback={<div className="page muted">Loading…</div>}><ModelsModule /></Suspense>;
     case "units":
       return <UnitsModule />;
+    case "equipment":
+      return <EquipmentModule />;
+    case "doctrines":
+      return <DoctrinesModule />;
     case "decisions":
       return <DecisionsModule />;
     case "radio":

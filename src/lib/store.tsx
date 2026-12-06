@@ -20,6 +20,8 @@ export type ModuleId =
   | "events"
   | "decisions"
   | "units"
+  | "equipment"
+  | "doctrines"
   | "models"
   | "radio"
   | "loc"

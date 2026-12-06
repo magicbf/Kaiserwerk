@@ -1,0 +1,26 @@
+// Copy a game grand doctrine and a subdoctrine, save them. Needs :1421 + KW_MOD_ROOT.
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ channel: "msedge" });
+const page = await browser.newPage({ viewport: { width: 1500, height: 1100 } });
+page.on("pageerror", (e) => console.log("PAGEERROR", e.message));
+await page.goto("http://localhost:1421/");
+await page.locator(".nav-item", { hasText: "Overview" }).click();
+await page.getByPlaceholder("Der Grosse Krieg").fill(`Doc E2E ${Date.now() % 100000}`);
+await page.getByRole("button", { name: "Create mod" }).click();
+await page.waitForTimeout(1500);
+await page.locator(".nav-item", { hasText: "Doctrines" }).click();
+await page.waitForTimeout(3500);
+await page.locator(".donor", { hasText: "Mobile Warfare" }).first().click();
+await page.waitForTimeout(800);
+await page.getByRole("button", { name: "Save", exact: true }).click();
+await page.waitForTimeout(600);
+await page.getByRole("button", { name: "Subdoctrines" }).click();
+await page.locator(".donor", { hasText: "Armored Spearhead" }).first().click();
+await page.waitForTimeout(800);
+await page.screenshot({ path: "docs/screenshots/27-doctrines.png" });
+await page.getByRole("button", { name: "Save", exact: true }).click();
+await page.waitForTimeout(600);
+console.log(await page.locator(".chared").first().innerText().then((t) => t.slice(0, 200).replace(/\n/g, " | ")));
+await page.keyboard.press("Control+s");
+await page.waitForTimeout(1500);
+await browser.close();
