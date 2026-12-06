@@ -124,6 +124,20 @@ export function localPose(anim: Anim, frame: number): Map<string, Xf> {
   return out;
 }
 
+/** World transform of every bone (indexed like sk.bones) for a local pose. */
+export function boneWorlds(sk: Skeleton, local: Map<string, Xf>): Xf[] {
+  const world: Xf[] = [];
+  const byIndex = new Map(sk.bones.map((b) => [b.index, b]));
+  const calc = (b: Bone): Xf => {
+    if (world[b.index]) return world[b.index];
+    const l = local.get(b.name) ?? IDENTITY;
+    const p = b.parent >= 0 && byIndex.get(b.parent) ? calc(byIndex.get(b.parent)!) : IDENTITY;
+    return (world[b.index] = mul(p, l));
+  };
+  sk.bones.forEach(calc);
+  return world;
+}
+
 /** Skin matrices (world pose times inverse bind) for every skeleton bone. */
 export function skinMatrices(sk: Skeleton, local: Map<string, Xf>): Xf[] {
   const world: Xf[] = [];
@@ -155,5 +169,25 @@ export function skinPositions(pos: ArrayLike<number>, skin: MeshSkin, mats: Xf[]
     }
     if (!sw) { out[3 * v] = x; out[3 * v + 1] = y; out[3 * v + 2] = z; }
   }
+  return out;
+}
+
+/** Inverse of an affine transform (3x3 + translation). */
+export function invert(m: Xf): Xf {
+  const [a, b, c, d, e, f, g, h, i] = m;
+  const det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g) || 1;
+  const r = [
+    (e * i - f * h) / det, (c * h - b * i) / det, (b * f - c * e) / det,
+    (f * g - d * i) / det, (a * i - c * g) / det, (c * d - a * f) / det,
+    (d * h - e * g) / det, (b * g - a * h) / det, (a * e - b * d) / det,
+  ];
+  const t = [m[9], m[10], m[11]];
+  return [...r, -(r[0] * t[0] + r[1] * t[1] + r[2] * t[2]), -(r[3] * t[0] + r[4] * t[1] + r[5] * t[2]), -(r[6] * t[0] + r[7] * t[1] + r[8] * t[2])];
+}
+
+/** Where every bone sits when nothing is animated (the inverse of its inverse bind). */
+export function bindWorlds(sk: Skeleton): Xf[] {
+  const out: Xf[] = [];
+  for (const b of sk.bones) out[b.index] = invert(b.inv);
   return out;
 }

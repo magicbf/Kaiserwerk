@@ -43,6 +43,7 @@ Build countries, states, focus trees and technology with visual editors instead 
 | ✅ | **Technology bonuses** | Pick bonuses from a searchable list and per-unit-type stats, with no script text. |
 | ✅ | **Share: zip and Steam Workshop** | One-click zip. A Workshop checklist, thumbnail maker, page text, and the files for a steamcmd upload. Kaiserwerk never uploads for you and never sees your Steam password. |
 | ✅ | **3D models (still)** | Open a glb, gltf or obj, see it next to a game soldier, tank or battleship at true scale, and add it to your mod as a still model for props, buildings or a unit's look. No skeleton or animation yet. |
+| ✅ | **Moving models (semi-automatic)** | Pick a game unit (soldier, tank, ship, plane…) as the donor. Your model is fitted onto its skeleton, weights are copied from the donor or assigned per part, and you can fix them with a weight heat map, brush, smoothing and a bone overlay while the donor's own animations play. Adds the rigged mesh and an entity that reuses the donor's animations. Not yet verified inside HOI4. |
 | 🛠️ | Animated units | Planned |
 
 ## Screenshots

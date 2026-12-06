@@ -5,7 +5,8 @@ import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader.js";
 import { child, prop, readMesh } from "../../shared/pdxmesh";
 import type { Geometry } from "../../shared/staticmesh";
 
-export interface Loaded { geo: Geometry; image: ImageData | null; materials: number }
+export interface Part { name: string; start: number; count: number }
+export interface Loaded { geo: Geometry; image: ImageData | null; materials: number; parts: Part[] }
 
 const MAX_TEX = 1024;
 
@@ -25,6 +26,7 @@ function flatten(root: THREE.Object3D, flipV: boolean): Loaded {
   const geo: Geometry = { positions: [], normals: [], uvs: [], indices: [] };
   let image: ImageData | null = null;
   const mats = new Set<THREE.Material>();
+  const parts: Part[] = [];
   root.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh || !m.geometry) return;
@@ -33,6 +35,7 @@ function flatten(root: THREE.Object3D, flipV: boolean): Loaded {
     if (!g.getAttribute("normal")) g.computeVertexNormals();
     const pos = g.getAttribute("position"), nor = g.getAttribute("normal"), uv = g.getAttribute("uv");
     const base = geo.positions.length / 3;
+    parts.push({ name: m.name || m.parent?.name || `part ${parts.length + 1}`, start: base, count: pos.count });
     for (let i = 0; i < pos.count; i++) {
       geo.positions.push(pos.getX(i), pos.getY(i), pos.getZ(i));
       geo.normals.push(nor.getX(i), nor.getY(i), nor.getZ(i));
@@ -48,7 +51,7 @@ function flatten(root: THREE.Object3D, flipV: boolean): Loaded {
     }
   });
   if (!geo.indices.length) throw new Error("There are no triangles in this file.");
-  return { geo, image, materials: mats.size };
+  return { geo, image, materials: mats.size, parts };
 }
 
 export async function loadModelFile(file: File): Promise<Loaded> {
@@ -83,3 +86,5 @@ export async function referenceGeometry(bytes: Uint8Array): Promise<THREE.Buffer
   g.setIndex(idx);
   return g;
 }
+
+export const slug = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 30) || "model";

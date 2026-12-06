@@ -9,6 +9,7 @@ import { toBase64 } from "../../shared/flag";
 import { parseSubUnits } from "../../shared/divisions";
 import { writeMesh } from "../../shared/pdxmesh";
 import { bounds, buildStaticMesh, entityFiles, entityName } from "../../shared/staticmesh";
+import { RigStudio } from "../components/RigStudio";
 import { ModelViewer, type RefModel } from "../components/ModelViewer";
 import { api } from "../lib/api";
 import { loadModelFile, referenceGeometry, type Loaded } from "../lib/model3d";
@@ -39,6 +40,7 @@ export function ModelsModule() {
   const [name, setName] = useState("");
   const [useAs, setUseAs] = useState("prop");
   const [note, setNote] = useState<string | null>(null);
+  const [tab, setTab] = useState<"still" | "moving">("still");
   const editable = !!p.mod;
 
   useEffect(() => {
@@ -140,17 +142,22 @@ export function ModelsModule() {
       <div className="eyebrow">Content</div>
       <h2>3D models</h2>
       {!editable && <p className="lead">Open or create a mod first (Overview) to add models. You can still look at a model here.</p>}
-      <div className="modelslayout">
+      <div className="modtabs">
+        <label className="btn primary" style={{ cursor: "pointer", display: "inline-flex", gap: 6 }}>
+          <Upload size={14} /> {model ? "Open another file" : "Open a model file"}
+          <input type="file" accept=".glb,.gltf,.obj" hidden onChange={(e) => void open(e.target.files?.[0])} />
+        </label>
+        <button className={`pill selectable ${tab === "still" ? "on" : ""}`} onClick={() => setTab("still")}>Still model</button>
+        <button className={`pill selectable ${tab === "moving" ? "on" : ""}`} onClick={() => setTab("moving")}>Moving model (uses the game's animations)</button>
+        {err && <span className="bad">{err}</span>}
+      </div>
+      {tab === "moving" && (model ? <RigStudio model={model} name={name} /> : <div className="card modelhint muted" style={{ position: "static", padding: 24 }}><Box size={28} /> Open a .glb, .gltf or .obj file first. Then pick a unit from the game, and your model will move the way it does.</div>)}
+      {tab === "still" && <div className="modelslayout">
         <div className="card" style={{ padding: 0, overflow: "hidden" }}>
           <ModelViewer model={model} scale={scale} yaw={yaw} reference={ref} />
           {!model && <div className="modelhint muted"><Box size={28} /> Open a .glb, .gltf or .obj file to see it here.</div>}
         </div>
         <div className="card chared">
-          <label className="btn primary" style={{ cursor: "pointer", display: "inline-flex", gap: 6 }}>
-            <Upload size={14} /> {model ? "Open another file" : "Open a model file"}
-            <input type="file" accept=".glb,.gltf,.obj" hidden onChange={(e) => void open(e.target.files?.[0])} />
-          </label>
-          {err && <div className="bad" style={{ marginTop: 8 }}>{err}</div>}
           {model && size && (
             <>
               <div className="muted" style={{ fontSize: 12, margin: "8px 0" }}>{fileName} · {(model.geo.indices.length / 3).toLocaleString()} triangles · {model.image ? "has a picture" : "no picture, will be grey"}</div>
@@ -184,7 +191,7 @@ export function ModelsModule() {
             </>
           )}
         </div>
-      </div>
+      </div>}
     </div>
   );
 }
