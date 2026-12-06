@@ -8,6 +8,7 @@ import * as tx from "../../shared/tech";
 import { api } from "../lib/api";
 import { modFilesUnder, useProject } from "../lib/project";
 import { useApp } from "../lib/store";
+import { ScriptBuilder } from "../components/ScriptBuilder";
 import { FocusList, ScriptBox } from "./FocusModule";
 import { CommitInput } from "./StateEditor";
 
@@ -522,7 +523,7 @@ export function TechModule({ startNew = false }: { startNew?: boolean }) {
             </section>
             <section>
               <div className="eyebrow">Researchable when</div>
-              <ScriptBox value={selTech.allow} readOnly={ro} placeholder="always = yes" onCommit={(v) => edit(selTech.id, `Availability of ${selTech.id}`, (t) => tx.setTechBlock(t, selTech.id, "allow", v))} />
+              <ScriptBuilder kind="trigger" suggestions={{ tech: allIds }} value={selTech.allow} readOnly={ro} placeholder="Always researchable." onCommit={(v) => edit(selTech.id, `Availability of ${selTech.id}`, (t) => tx.setTechBlock(t, selTech.id, "allow", v))} />
             </section>
             <section>
               <div className="eyebrow">AI interest</div>

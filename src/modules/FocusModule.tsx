@@ -7,6 +7,7 @@ import { setLocKey } from "../../shared/stateEdit";
 import { api } from "../lib/api";
 import { modFilesUnder, useProject } from "../lib/project";
 import { useApp } from "../lib/store";
+import { ScriptBuilder } from "../components/ScriptBuilder";
 import { CommitInput } from "./StateEditor";
 
 const DIR = "common/national_focus/";
@@ -246,8 +247,13 @@ export function FocusModule({ startNew = false }: { startNew?: boolean }) {
     const prefix = `${tree.country || "KW"}_new_focus`;
     while (byId.has(`${prefix}_${n}`)) n++;
     const id = `${prefix}_${n}`;
+    // Put it in the first free spot below the parent: straight down, then alternately left and right.
+    const taken = new Set([...pos.values()].map((v) => `${v.x},${v.y}`));
+    const at = base ? pos.get(base)! : { x: 0, y: bounds.maxY };
+    let dx = 0;
+    for (let k = 1; taken.has(`${at.x + dx},${at.y + 1}`) && k < 40; k++) dx = k % 2 ? (k + 1) / 2 : -k / 2;
     void edit(`Add focus ${id}`, (t) =>
-      fx.addFocus(t, tree.id, fx.newFocusText({ id, icon: "GFX_goal_generic_political_pressure", x: 0, y: base ? 1 : bounds.maxY + 1, cost: 10, relativeTo: base, prerequisite: base })),
+      fx.addFocus(t, tree.id, fx.newFocusText({ id, icon: "GFX_goal_generic_political_pressure", x: base ? dx : 0, y: base ? 1 : bounds.maxY + 1, cost: 10, relativeTo: base, prerequisite: base })),
     ).then(() => setSel(id));
   };
 
@@ -267,6 +273,7 @@ export function FocusModule({ startNew = false }: { startNew?: boolean }) {
 
   const ro = !editable;
   const allIds = focuses.map((f) => f.id);
+  const sugg = useMemo(() => ({ focus: allIds }), [allIds.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="focusview">
@@ -423,15 +430,15 @@ export function FocusModule({ startNew = false }: { startNew?: boolean }) {
             </section>
             <section>
               <div className="eyebrow">Completion reward</div>
-              <ScriptBox value={selFocus.reward} readOnly={ro} placeholder="add_political_power = 100" onCommit={(v) => void edit(`Reward of ${selFocus.id}`, (t) => fx.setFocusBlock(t, selFocus.id, "completion_reward", v))} />
+              <ScriptBuilder kind="effect" suggestions={sugg} value={selFocus.reward} readOnly={ro} placeholder="No reward yet." onCommit={(v) => void edit(`Reward of ${selFocus.id}`, (t) => fx.setFocusBlock(t, selFocus.id, "completion_reward", v))} />
             </section>
             <section>
               <div className="eyebrow">Available when</div>
-              <ScriptBox value={selFocus.available} readOnly={ro} placeholder="always = yes" onCommit={(v) => void edit(`Availability of ${selFocus.id}`, (t) => fx.setFocusBlock(t, selFocus.id, "available", v))} />
+              <ScriptBuilder kind="trigger" suggestions={sugg} value={selFocus.available} readOnly={ro} placeholder="Always available." onCommit={(v) => void edit(`Availability of ${selFocus.id}`, (t) => fx.setFocusBlock(t, selFocus.id, "available", v))} />
             </section>
             <section>
               <div className="eyebrow">Bypassed when</div>
-              <ScriptBox value={selFocus.bypass} readOnly={ro} onCommit={(v) => void edit(`Bypass of ${selFocus.id}`, (t) => fx.setFocusBlock(t, selFocus.id, "bypass", v))} />
+              <ScriptBuilder kind="trigger" suggestions={sugg} value={selFocus.bypass} readOnly={ro} placeholder="Never bypassed." onCommit={(v) => void edit(`Bypass of ${selFocus.id}`, (t) => fx.setFocusBlock(t, selFocus.id, "bypass", v))} />
             </section>
             {editable && (
               <button className="btn sm danger" onClick={() => { const id = selFocus.id; setSel(null); void edit(`Delete ${id}`, (t) => fx.removeFocus(t, id)); }}>
