@@ -10,6 +10,7 @@ import { locToText, parseLocLines, removeLocKey } from "../../shared/loc";
 import { setLocKey } from "../../shared/stateEdit";
 import { IconPicker, PORTRAIT, type PickResult } from "../components/IconPicker";
 import { PortraitStudio } from "../components/PortraitStudio";
+import type { PortraitSpec } from "../lib/portrait";
 import { api } from "../lib/api";
 import { modFilesUnder, useProject } from "../lib/project";
 import { useSprites } from "../lib/sprites";
@@ -157,6 +158,16 @@ export function CharactersModule() {
     setExtra((e) => ({ ...e, ...r.files }));
   };
 
+  // A portrait made in the studio keeps its settings next to the picture, so it can be opened again.
+  const savedSpec = useMemo(() => {
+    if (!draft?.portrait) return undefined;
+    const rel = `gfx/leaders/KW/${draft.portrait.replace(/^GFX_/, "")}.kwportrait.json`;
+    const t = extra[rel] ?? p.current(rel);
+    try { return t ? (JSON.parse(t) as PortraitSpec) : undefined; } catch { return undefined; }
+  }, [draft?.portrait, extra, p.revision]); // eslint-disable-line react-hooks/exhaustive-deps
+  const studioSpec = savedSpec;
+  const studioName = savedSpec && draft?.portrait ? draft.portrait.replace(/^GFX_portrait_kw_/, "") : draftName;
+
   const set = (patch: Partial<Character>) => setDraft((d) => (d ? { ...d, ...patch } : d));
   const ideoOptions = [...ideologies.entries()];
   const modIds = new Set(modChars.map((c) => c.id));
@@ -234,7 +245,7 @@ export function CharactersModule() {
                     </select>
                   </div></div>
                   <button className="btn sm" onClick={() => setPicking(true)}><ImageIcon size={13} /> {draft.portrait ? "Change portrait" : "Choose a portrait"}</button>
-                  <button className="btn sm" style={{ marginLeft: 6 }} onClick={() => setStudio(true)}><Wand2 size={13} /> Portrait studio</button>
+                  <button className="btn sm" style={{ marginLeft: 6 }} onClick={() => setStudio(true)}><Wand2 size={13} /> {savedSpec ? "Edit this portrait" : "Portrait studio"}</button>
                   {draft.portrait && <div className="muted mono" style={{ fontSize: 11 }}>{draft.portrait}</div>}
                 </div>
               </div>
@@ -307,7 +318,7 @@ export function CharactersModule() {
           )}
         </div>
       </div>
-      {studio && <PortraitStudio name={draftName} onPick={onPick} onClose={() => setStudio(false)} />}
+      {studio && <PortraitStudio name={studioName} initial={studioSpec} onPick={onPick} onClose={() => setStudio(false)} />}
       {picking && <IconPicker kind={PORTRAIT} current={draft?.portrait ?? ""} suggestName={draftName || "person"} onPick={onPick} onClose={() => setPicking(false)} />}
     </div>
   );

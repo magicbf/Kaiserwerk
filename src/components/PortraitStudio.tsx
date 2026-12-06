@@ -22,9 +22,9 @@ function Swatches({ list, value, onPick }: { list: { name: string; c: string }[]
   );
 }
 
-export function PortraitStudio({ name, onPick, onClose }: { name: string; onPick: (r: PickResult) => void; onClose: () => void }) {
+export function PortraitStudio({ name, initial, onPick, onClose }: { name: string; initial?: PortraitSpec; onPick: (r: PickResult) => void; onClose: () => void }) {
   const p = useProject();
-  const [spec, setSpec] = useState<PortraitSpec>(() => randomise(defaultSpec(), new Set(), "realistic", 7));
+  const [spec, setSpec] = useState<PortraitSpec>(() => initial ?? randomise(defaultSpec(), new Set(), "realistic", 7));
   const [locked, setLocked] = useState<Set<string>>(new Set());
   const [mode, setMode] = useState<"realistic" | "anything">("realistic");
   const [nm, setNm] = useState(name || "person");
@@ -64,11 +64,22 @@ export function PortraitStudio({ name, onPick, onClose }: { name: string; onPick
   });
   const all = () => setSpec((s) => randomise(s, locked, mode));
 
+  // The photo is kept in the settings so the face can be reopened, so shrink it first (700 px, JPEG).
   const onPhoto = (f: File | undefined) => {
     if (!f) return;
-    const r = new FileReader();
-    r.onload = () => setSpec((s) => ({ ...s, photo: String(r.result) }));
-    r.readAsDataURL(f);
+    const url = URL.createObjectURL(f);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 700 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      setSpec((sp) => ({ ...sp, photo: c.toDataURL("image/jpeg", 0.85) }));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); setErr("The photo could not be read"); };
+    img.src = url;
   };
 
   const use = () => {
@@ -85,7 +96,7 @@ export function PortraitStudio({ name, onPick, onClose }: { name: string; onPick
         [st]: toBase64(encodeDds(S)),
         [GFX]: gfx,
         // the settings, so the face can be opened and changed later; the game ignores this file
-        [`${DIR}${base.replace(/^GFX_/, "")}.kwportrait.json`]: JSON.stringify({ ...spec, photo: spec.photo ? "(photo not stored)" : null }),
+        [`${DIR}${base.replace(/^GFX_/, "")}.kwportrait.json`]: JSON.stringify(spec),
       },
     });
   };
