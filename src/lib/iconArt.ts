@@ -239,3 +239,16 @@ export function canvasToImage(canvas: HTMLCanvasElement): { width: number; heigh
   const d = ctx.getImageData(0, 0, canvas.width, canvas.height);
   return { width: d.width, height: d.height, rgba: d.data };
 }
+
+/** The person's picture cropped to fill w x h (no toning), as RGBA. Used for flags, portraits and the like. */
+export function pictureRgba(img: HTMLImageElement, w: number, h: number, zoom = 1, panX = 0, panY = 0): Uint8ClampedArray {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext("2d", { willReadFrequently: true })!;
+  ctx.imageSmoothingQuality = "high";
+  const cover = Math.max(w / img.width, h / img.height) * zoom;
+  const dw = img.width * cover, dh = img.height * cover;
+  ctx.drawImage(img, (w - dw) / 2 + panX * (dw - w) * 0.5, (h - dh) / 2 + panY * (dh - h) * 0.5, dw, dh);
+  return ctx.getImageData(0, 0, w, h).data;
+}

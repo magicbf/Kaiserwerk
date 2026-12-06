@@ -3,7 +3,8 @@ import { Check, Flag, Wand2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as se from "../../shared/stateEdit";
 import { COUNTRY_LOC_FILE, COUNTRY_TAGS_FILE, CULTURES, IDEOLOGIES, IDEOLOGY_LABEL, newCountryFiles, popularities, safeFileName, tagProblem, type Ideology, type NewCountry } from "../../shared/countryGen";
-import { FLAG_DESIGNS, flagFiles, renderFlag, type FlagDesign, type RGB } from "../../shared/flag";
+import { FLAG_DESIGNS, FLAG_SIZES, encodeTga, flagFiles, renderFlag, toBase64, type FlagDesign, type RGB } from "../../shared/flag";
+import { loadPicture, pictureRgba } from "../lib/iconArt";
 import { useProject } from "../lib/project";
 import { useApp } from "../lib/store";
 import { useWorld } from "../lib/world";
@@ -11,13 +12,16 @@ import { useWorld } from "../lib/world";
 const hex = (c: RGB) => "#" + c.map((x) => x.toString(16).padStart(2, "0")).join("");
 const unhex = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
 
-function FlagPreview({ design, colors, scale = 3 }: { design: FlagDesign; colors: RGB[]; scale?: number }) {
+interface Pic { img: HTMLImageElement; zoom: number; panX: number; panY: number }
+
+function FlagPreview({ design, colors, scale = 3, pic }: { design: FlagDesign; colors: RGB[]; scale?: number; pic?: Pic | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current!;
     const ctx = c.getContext("2d")!;
-    ctx.putImageData(new ImageData(renderFlag(design, colors, 82, 52) as Uint8ClampedArray<ArrayBuffer>, 82, 52), 0, 0);
-  }, [design, colors]);
+    const px = pic ? pictureRgba(pic.img, 82, 52, pic.zoom, pic.panX, pic.panY) : renderFlag(design, colors, 82, 52);
+    ctx.putImageData(new ImageData(px as Uint8ClampedArray<ArrayBuffer>, 82, 52), 0, 0);
+  }, [design, colors, pic]);
   return <canvas ref={ref} width={82} height={52} className="flagcanvas" style={{ width: 82 * scale, height: 52 * scale }} />;
 }
 
@@ -33,6 +37,8 @@ export function NewCountryModule() {
   const [name, setName] = useState("");
   const [adj, setAdj] = useState("");
   const [color, setColor] = useState<RGB>([86, 120, 168]);
+  const [pic, setPic] = useState<Pic | null>(null);
+  const [picErr, setPicErr] = useState<string | null>(null);
   const [design, setDesign] = useState<FlagDesign>("vertical3");
   const [flagColors, setFlagColors] = useState<RGB[]>([[20, 40, 110], [235, 235, 235], [170, 30, 40]]);
   const [culture, setCulture] = useState("western_european");
@@ -77,7 +83,9 @@ export function NewCountryModule() {
       if (used.has(rel.toLowerCase())) rel = `common/countries/${safeFileName(c.name)} ${tag}.txt`;
       const files: Record<string, string> = {
         ...newCountryFiles(c, p.current(COUNTRY_TAGS_FILE) ?? "", p.current(COUNTRY_LOC_FILE) ?? "", rel),
-        ...flagFiles(tag, design, flagColors.slice(0, nColors)),
+        ...(pic
+          ? Object.fromEntries(FLAG_SIZES.map((z) => [`${z.dir}/${tag}.tga`, toBase64(encodeTga(pictureRgba(pic.img, z.w, z.h, pic.zoom, pic.panX, pic.panY), z.w, z.h))]))
+          : flagFiles(tag, design, flagColors.slice(0, nColors))),
       };
       if (capital && giveCapital) {
         let t = await p.effective(capital.file);
@@ -158,9 +166,28 @@ export function NewCountryModule() {
               <input key={i} type="color" className="swatchpick" value={hex(c)} onChange={(e) => setFlagColors((fc) => fc.map((x, k) => (k === i ? unhex(e.target.value) : x)))} />
             ))}
           </div></div>
+          <div className="field"><label>Or your own picture</label><div className="val">
+            <label className="btn sm" style={{ cursor: "pointer" }}>
+              {pic ? "Change picture" : "Choose a picture"}
+              <input type="file" accept="image/*" hidden onChange={async (e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                try { setPic({ img: await loadPicture(f), zoom: 1, panX: 0, panY: 0 }); setPicErr(null); } catch (x) { setPicErr(String(x instanceof Error ? x.message : x)); }
+              }} />
+            </label>
+            {pic && <button className="btn sm ghost" onClick={() => setPic(null)}>Use a generated flag</button>}
+            {picErr && <span className="bad" style={{ fontSize: 12 }}>{picErr}</span>}
+          </div></div>
+          {pic && (
+            <div className="sliders">
+              <label>Zoom<input type="range" min={1} max={3} step={0.05} value={pic.zoom} onChange={(e) => setPic({ ...pic, zoom: Number(e.target.value) })} /></label>
+              <label>Left / right<input type="range" min={-1} max={1} step={0.05} value={pic.panX} onChange={(e) => setPic({ ...pic, panX: Number(e.target.value) })} /></label>
+              <label>Up / down<input type="range" min={-1} max={1} step={0.05} value={pic.panY} onChange={(e) => setPic({ ...pic, panY: Number(e.target.value) })} /></label>
+            </div>
+          )}
           <div style={{ display: "flex", gap: 16, alignItems: "flex-end", marginTop: 8 }}>
-            <FlagPreview design={design} colors={flagColors.slice(0, nColors)} />
-            <FlagPreview design={design} colors={flagColors.slice(0, nColors)} scale={1} />
+            <FlagPreview design={design} colors={flagColors.slice(0, nColors)} pic={pic} />
+            <FlagPreview design={design} colors={flagColors.slice(0, nColors)} scale={1} pic={pic} />
           </div>
           <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>
             <Flag size={12} /> Written as the large, medium and small TGA flags. You can replace them with your own art later.
