@@ -1,5 +1,6 @@
 [package]
 name = "kaiserwerk"
+license = "GPL-3.0-only"
 version = "0.1.0"
 description = "Kaiserwerk: a free, open-source mod studio for Hearts of Iron IV"
 edition = "2021"

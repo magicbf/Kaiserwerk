@@ -42,3 +42,7 @@ npm test             # parser tests + a read-only smoke test against your instal
 
 `KW_GAME_DIR` forces a specific game folder. `node scripts/screenshot.mjs` captures UI screenshots
 with Microsoft Edge while `npm run dev` is running.
+
+## License
+
+Kaiserwerk is free software under the GNU General Public License v3.0 (see [LICENSE](LICENSE)). Hearts of Iron IV is a trademark of Paradox Interactive; Kaiserwerk is an unofficial fan tool and ships no game files.
