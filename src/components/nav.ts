@@ -1,0 +1,93 @@
+import {
+  CalendarDays,
+  Download,
+  FlaskConical,
+  Flag,
+  FolderOpen,
+  GitBranchPlus,
+  Globe,
+  HardDrive,
+  Landmark,
+  Languages,
+  Layers,
+  Lightbulb,
+  Map,
+  Network,
+  ScrollText,
+  Settings,
+  ShieldCheck,
+  SquareTerminal,
+  UserRoundPlus,
+  WandSparkles,
+  type LucideIcon,
+} from "lucide-react";
+import type { ModuleId } from "../lib/store";
+
+export interface NavItem {
+  id: ModuleId;
+  label: string;
+  icon: LucideIcon;
+  /** shown in the module header */
+  title?: string;
+  ready?: boolean;
+}
+
+export interface NavGroup {
+  title: string;
+  items: NavItem[];
+}
+
+export const NAV: NavGroup[] = [
+  {
+    title: "Project",
+    items: [
+      { id: "overview", label: "Overview", icon: FolderOpen },
+      { id: "game", label: "Game & DLCs", icon: HardDrive, ready: true },
+      { id: "mod-export", label: "Mod & export", icon: Download },
+    ],
+  },
+  {
+    title: "Wizards",
+    items: [
+      { id: "wiz-country", label: "New country", icon: WandSparkles },
+      { id: "wiz-tech", label: "New technology", icon: Lightbulb },
+      { id: "wiz-focus", label: "New focus tree", icon: GitBranchPlus },
+    ],
+  },
+  {
+    title: "Map and world",
+    items: [
+      { id: "map", label: "Map & provinces", icon: Map, ready: true },
+      { id: "states", label: "States", icon: Layers, ready: true },
+      { id: "regions", label: "Strategic regions", icon: Globe, ready: true },
+    ],
+  },
+  {
+    title: "Countries",
+    items: [
+      { id: "countries", label: "Countries", icon: Flag, ready: true },
+      { id: "characters", label: "Characters & leaders", icon: UserRoundPlus },
+    ],
+  },
+  {
+    title: "Content",
+    items: [
+      { id: "focus", label: "Focus trees", icon: Network },
+      { id: "tech", label: "Technology & research", icon: FlaskConical },
+      { id: "ideas", label: "Ideas & spirits", icon: Landmark },
+      { id: "events", label: "Events", icon: CalendarDays },
+      { id: "decisions", label: "Decisions", icon: ScrollText },
+      { id: "loc", label: "Localisation", icon: Languages },
+    ],
+  },
+  {
+    title: "Tools",
+    items: [
+      { id: "validator", label: "Validator", icon: ShieldCheck },
+      { id: "script", label: "Script view", icon: SquareTerminal },
+      { id: "settings", label: "Settings & updates", icon: Settings, ready: true },
+    ],
+  },
+];
+
+export const NAV_ITEMS = NAV.flatMap((g) => g.items.map((i) => ({ ...i, group: g.title })));

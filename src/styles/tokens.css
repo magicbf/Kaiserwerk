@@ -1,0 +1,26 @@
+:root {
+  --kw-bg-app: #13243D;
+  --kw-bg-deep: #0C1729;
+  --kw-bg-surface: #1A2F4D;
+  --kw-bg-surfaceRaised: #21395C;
+  --kw-text-primary: #EFE6D2;
+  --kw-text-muted: #9FB0C6;
+  --kw-text-onPrimary: #0C1729;
+  --kw-brand-gold: #C9A24A;
+  --kw-brand-goldHover: #D8B45E;
+  --kw-brand-goldPressed: #A9863A;
+  --kw-brand-crimson: #B3262E;
+  --kw-brand-parchment: #EFE6D2;
+  --kw-brand-steel: #9FB0C6;
+  --kw-brand-ink: #0C1729;
+  --kw-state-success: #5FA36A;
+  --kw-state-warning: #D9A23A;
+  --kw-state-danger: #B3262E;
+  --kw-state-info: #6F9BD1;
+  --kw-map-sea: #3B5266;
+  --kw-map-border: #0C1729;
+  --kw-map-selection: #C9A24A;
+  --kw-font-display: "Spectral SC", serif;
+  --kw-font-ui: "Inter", sans-serif;
+  --kw-font-mono: "JetBrains Mono", monospace;
+}

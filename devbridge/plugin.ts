@@ -1,0 +1,58 @@
+// Vite plugin: serves the core API over HTTP so the UI runs in a normal browser during
+// development. The packaged app uses the Rust core through Tauri commands instead.
+// This bridge never writes anywhere: it only reads the game install and the Documents folder.
+import type { Plugin } from "vite";
+import { detectInstalls, isGameDir } from "./detect.ts";
+import { readGameInfo } from "./gameinfo.ts";
+import { buildMap, type ProvinceRaster } from "./map.ts";
+import type { MapMeta } from "../shared/types.ts";
+
+const cache = new Map<string, { meta: MapMeta; raster: ProvinceRaster }>();
+
+function mapFor(game: string) {
+  let m = cache.get(game);
+  if (!m) {
+    m = buildMap(game);
+    cache.set(game, m);
+  }
+  return m;
+}
+
+export function devBridge(): Plugin {
+  return {
+    name: "kaiserwerk-dev-bridge",
+    configureServer(server) {
+      server.middlewares.use("/__kw", (req, res) => {
+        const url = new URL(req.url ?? "/", "http://localhost");
+        const game = url.searchParams.get("game") ?? "";
+        const json = (v: unknown) => {
+          res.setHeader("content-type", "application/json");
+          res.end(JSON.stringify(v));
+        };
+        try {
+          if (url.pathname === "/detect") {
+            const remembered = url.searchParams.getAll("remembered");
+            return json(detectInstalls(remembered));
+          }
+          if (url.pathname === "/validate") return json({ ok: isGameDir(game) });
+          if (!isGameDir(game)) {
+            res.statusCode = 400;
+            return json({ error: `Not a Hearts of Iron IV folder: ${game}` });
+          }
+          if (url.pathname === "/game-info") return json(readGameInfo(game));
+          if (url.pathname === "/map-meta") return json(mapFor(game).meta);
+          if (url.pathname === "/map-ids") {
+            const { ids } = mapFor(game).raster;
+            res.setHeader("content-type", "application/octet-stream");
+            return res.end(Buffer.from(ids.buffer, ids.byteOffset, ids.byteLength));
+          }
+          res.statusCode = 404;
+          json({ error: "unknown endpoint" });
+        } catch (e) {
+          res.statusCode = 500;
+          json({ error: String(e) });
+        }
+      });
+    },
+  };
+}

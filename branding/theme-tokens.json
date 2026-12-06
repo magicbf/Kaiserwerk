@@ -1,0 +1,47 @@
+{
+  "name": "Kaiserwerk Imperial Blue",
+  "color": {
+    "bg": {
+      "app": "#13243D",
+      "deep": "#0C1729",
+      "surface": "#1A2F4D",
+      "surfaceRaised": "#21395C"
+    },
+    "text": {
+      "primary": "#EFE6D2",
+      "muted": "#9FB0C6",
+      "onPrimary": "#0C1729"
+    },
+    "brand": {
+      "gold": "#C9A24A",
+      "goldHover": "#D8B45E",
+      "goldPressed": "#A9863A",
+      "crimson": "#B3262E",
+      "parchment": "#EFE6D2",
+      "steel": "#9FB0C6",
+      "ink": "#0C1729"
+    },
+    "state": {
+      "success": "#5FA36A",
+      "warning": "#D9A23A",
+      "danger": "#B3262E",
+      "info": "#6F9BD1"
+    },
+    "map": {
+      "sea": "#3B5266",
+      "border": "#0C1729",
+      "selection": "#C9A24A"
+    }
+  },
+  "font": {
+    "display": "Spectral SC",
+    "ui": "Inter",
+    "mono": "JetBrains Mono"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 8,
+    "lg": 12
+  },
+  "navWidth": 68
+}
