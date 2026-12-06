@@ -1769,3 +1769,5 @@ textarea.input.script {
 .tile { display: flex; flex-direction: column; align-items: flex-start; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--text); min-width: 96px; text-align: left; }
 .tile:hover { border-color: var(--gold, #c9a24a); }
 .tilenum { font-family: var(--font-display, inherit); font-size: 22px; line-height: 1.1; }
+
+.bonusgroup { border-left: 2px solid var(--kw-border, #3a4048); margin: 8px 0; padding-left: 10px; }

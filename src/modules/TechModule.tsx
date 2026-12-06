@@ -9,6 +9,7 @@ import { api } from "../lib/api";
 import { modFilesUnder, useProject } from "../lib/project";
 import { useApp } from "../lib/store";
 import { ScriptBuilder } from "../components/ScriptBuilder";
+import { BonusEditor } from "../components/BonusEditor";
 import { FocusList, ScriptBox } from "./FocusModule";
 import { CommitInput } from "./StateEditor";
 
@@ -519,7 +520,7 @@ export function TechModule({ startNew = false }: { startNew?: boolean }) {
             </section>
             <section>
               <div className="eyebrow">Bonuses and effects</div>
-              <ScriptBox value={selTech.bonuses} readOnly={ro} placeholder={"category_light_infantry = {\n\tsoft_attack = 0.05\n}"} onCommit={(v) => edit(selTech.id, `Bonuses of ${selTech.id}`, (t) => tx.setBonuses(t, selTech.id, v))} />
+              <BonusEditor value={selTech.bonuses} readOnly={ro} onCommit={(v) => edit(selTech.id, `Bonuses of ${selTech.id}`, (t) => tx.setBonuses(t, selTech.id, v))} />
             </section>
             <section>
               <div className="eyebrow">Researchable when</div>
@@ -612,7 +613,7 @@ function NewTechForm(props: {
           </label>
           <label>Unlocks equipment (optional)<input className="input mono" value={equipment} placeholder="infantry_equipment_3" onChange={(e) => setEquipment(e.target.value)} /></label>
           <label className="wide">Bonuses (optional)
-            <textarea className="input script" rows={4} value={bonus} placeholder={"category_light_infantry = {\n\tsoft_attack = 0.05\n}"} onChange={(e) => setBonus(e.target.value)} />
+            <BonusEditor value={bonus} onCommit={setBonus} />
           </label>
         </div>
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 16 }}>

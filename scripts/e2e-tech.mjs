@@ -34,7 +34,7 @@ await page.waitForTimeout(800);
 await page.getByRole("button", { name: "New technology" }).first().click();
 await page.getByPlaceholder("Improved Rifles").fill("Kaiserwerk Rifles");
 await page.getByPlaceholder("infantry_weapons1").fill("support_weapons2");
-await page.locator(".formgrid textarea").last().fill("category_light_infantry = {\n\tsoft_attack = 0.07\n}");
+await page.locator(".formgrid").getByRole("button", { name: /Bonus for a kind of unit/ }).click();
 await page.getByRole("button", { name: "Create technology" }).click();
 await page.waitForTimeout(1200);
 console.log("new selected", await page.locator(".inspector .sub.mono").textContent());
