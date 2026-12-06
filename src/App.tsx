@@ -9,6 +9,7 @@ import { CharactersModule } from "./modules/CharactersModule";
 import { IdeasModule } from "./modules/IdeasModule";
 import { EventsModule } from "./modules/EventsModule";
 import { DecisionsModule } from "./modules/DecisionsModule";
+import { RadioModule } from "./modules/RadioModule";
 import { TechModule } from "./modules/TechModule";
 import { ValidatorModule } from "./modules/ValidatorModule";
 import { ModModule } from "./modules/ModModule";
@@ -47,6 +48,8 @@ function Current() {
       return <EventsModule />;
     case "decisions":
       return <DecisionsModule />;
+    case "radio":
+      return <RadioModule />;
     case "tech":
       return <TechModule />;
     case "wiz-tech":

@@ -19,6 +19,7 @@ export type ModuleId =
   | "ideas"
   | "events"
   | "decisions"
+  | "radio"
   | "loc"
   | "validator"
   | "script"

@@ -1,0 +1,34 @@
+// Radio station: upload a generated WAV (the converter takes any playable audio, MP3 included), make art, save. Needs :1421 + KW_MOD_ROOT.
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ channel: "msedge", args: ["--use-angle=d3d11", "--autoplay-policy=no-user-gesture-required"] });
+const page = await browser.newPage({ viewport: { width: 1500, height: 1000 } });
+page.on("pageerror", (e) => console.log("PAGEERROR", e.message));
+await page.goto("http://localhost:1421/");
+await page.locator(".nav-item", { hasText: "Overview" }).click();
+await page.getByPlaceholder("Der Grosse Krieg").fill(`Radio E2E ${Date.now() % 100000}`);
+await page.getByRole("button", { name: "Create mod" }).click();
+await page.waitForTimeout(1500);
+await page.locator(".nav-item", { hasText: "Music" }).click();
+await page.waitForTimeout(800);
+await page.locator(".card button.primary", { hasText: "New" }).first().click();
+await page.getByPlaceholder("Kaiser Radio").fill("Kaiser Radio");
+const wav = await page.evaluate(() => {
+  const sr = 44100, n = sr * 2, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.sin(i / 20) * 12000, true);
+  return Array.from(new Uint8Array(buf));
+});
+await page.locator('input[type=file]').setInputFiles({ name: "Test March.wav", mimeType: "audio/wav", buffer: Buffer.from(wav) });
+await page.waitForTimeout(3000);
+await page.getByRole("button", { name: /Make a picture/ }).click();
+await page.getByRole("button", { name: "Make your own" }).click();
+await page.getByRole("button", { name: "Use this icon" }).click();
+await page.waitForTimeout(800);
+await page.screenshot({ path: "docs/screenshots/19-radio.png" });
+await page.getByRole("button", { name: "Add station to my mod" }).click();
+await page.waitForTimeout(1000);
+await page.keyboard.press("Control+s");
+await page.waitForTimeout(1500);
+await browser.close();

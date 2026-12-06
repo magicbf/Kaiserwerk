@@ -26,6 +26,8 @@ export interface IconKind {
   small?: { width: number; height: number; suffix: string };
   /** only list sprites whose name matches */
   only?: RegExp;
+  /** the picture is a strip of this many identical frames side by side (the second one brightened) */
+  frames?: number;
 }
 
 export const FOCUS_ICON: IconKind = {
@@ -77,6 +79,17 @@ export const CATEGORY_ICON: IconKind = {
   gfxFile: "interface/kaiserwerk_decisions.gfx",
   browse: ["interface/decisions.gfx"],
   only: /^GFX_decision_category/i,
+};
+
+export const RADIO_ART: IconKind = {
+  label: "Station picture",
+  width: 152,
+  height: 120,
+  frames: 2,
+  prefix: "GFX_radio_kw_",
+  dir: "gfx/interface/topbar/musicplayer/",
+  gfxFile: "interface/kaiserwerk_radio_art.gfx",
+  browse: [],
 };
 
 export const PORTRAIT: IconKind = {
@@ -162,7 +175,18 @@ export function IconPicker({ kind, current, suggestName, onPick, onClose }: { ki
   const useGenerated = async () => {
     const c = document.createElement("canvas");
     await renderArt(c, spec);
-    const bytes = encodeDds(canvasToImage(c));
+    let sheet = c;
+    if (kind.frames && kind.frames > 1) {
+      sheet = document.createElement("canvas");
+      sheet.width = c.width * kind.frames;
+      sheet.height = c.height;
+      const sx = sheet.getContext("2d")!;
+      for (let i = 0; i < kind.frames; i++) {
+        sx.filter = i ? "brightness(1.35) saturate(1.15)" : "none";
+        sx.drawImage(c, i * c.width, 0);
+      }
+    }
+    const bytes = encodeDds(canvasToImage(sheet));
     const texture = `${kind.dir}${spriteName.replace(/^GFX_/, "")}.dds`;
     const files: Record<string, string> = { [texture]: toBase64(bytes) };
     let gfx = addSpriteDef(p.current(kind.gfxFile) ?? "", spriteName, texture);

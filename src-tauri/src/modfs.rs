@@ -157,7 +157,7 @@ pub fn read_files(game: &Path, mod_path: &str, prefix: &str) -> Result<Vec<ModFi
                 continue;
             }
             let ext = p.extension().map(|x| x.to_string_lossy().to_lowercase()).unwrap_or_default();
-            let binary = ["tga", "dds", "png"].contains(&ext.as_str());
+            let binary = ["tga", "dds", "png", "ogg"].contains(&ext.as_str());
             if !binary && !["txt", "yml", "mod", "csv", "gui", "gfx", "asset"].contains(&ext.as_str()) {
                 continue;
             }
