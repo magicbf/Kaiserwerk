@@ -524,6 +524,8 @@ select {
   top: 12px;
   left: 12px;
   display: flex;
+  flex-wrap: wrap;
+  max-width: calc(100% - 300px);
   padding: 4px;
   gap: 2px;
 }
