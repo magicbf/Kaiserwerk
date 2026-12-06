@@ -52,6 +52,14 @@ export function devBridge(): Plugin {
             if (url.pathname === "/mod-write-files") return json(writeFiles(game, body.modPath, body.files ?? [], body.deletes ?? []));
             if (url.pathname === "/game-read-file") return json(readGameFile(game, body.rel));
             if (url.pathname === "/game-list-files") return json(listGameFiles(game, body.relDir));
+            if (url.pathname === "/loc-get") {
+              const k = `${game}|${body.lang}`;
+              if (!locCache.has(k)) locCache.set(k, loadLoc(game, body.lang));
+              const want = new Set<string>(body.keys ?? []);
+              const out: Record<string, string> = {};
+              for (const e of locCache.get(k)!) if (want.has(e.key)) out[e.key] = e.value;
+              return json(out);
+            }
             if (url.pathname === "/loc-search") {
               const k = `${game}|${body.lang}`;
               if (!locCache.has(k)) locCache.set(k, loadLoc(game, body.lang));

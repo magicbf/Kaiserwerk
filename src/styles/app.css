@@ -1038,3 +1038,157 @@ input.input[type="number"] {
   font-size: 11px;
   margin-top: 3px;
 }
+
+/* Focus trees */
+.focusview {
+  display: grid;
+  grid-template-columns: 220px 1fr var(--kw-inspector-w, 340px);
+  height: 100%;
+  min-height: 0;
+}
+.filepanel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--kw-line);
+  background: var(--kw-bg-panel, rgba(0, 0, 0, 0.15));
+}
+.filepanel .files {
+  overflow-y: auto;
+  flex: 1;
+  padding: 0 6px 8px;
+}
+.filepanel .files button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  color: var(--kw-text-secondary);
+  padding: 5px 8px;
+  border-radius: var(--kw-radius-sm);
+  font: inherit;
+  font-size: 13px;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+.filepanel .files button:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.filepanel .files button.on {
+  background: rgba(201, 162, 74, 0.15);
+  color: var(--kw-text-primary);
+}
+.filepanel .files button.mine::after {
+  content: " ●";
+  color: var(--kw-brand-gold);
+  font-size: 10px;
+}
+.focusstage {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 0%, #2a3445 0%, #161c26 70%);
+}
+.focussvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+.flink {
+  fill: none;
+  stroke: #c9b37a;
+  stroke-width: 3;
+  opacity: 0.75;
+}
+.flink.or {
+  stroke-dasharray: 8 6;
+}
+.fexcl line {
+  stroke: #c0392b;
+  stroke-width: 3;
+}
+.fexcl circle {
+  fill: #6b1a14;
+  stroke: #e05a4c;
+  stroke-width: 2;
+}
+.fexcl text {
+  fill: #fff;
+  font: 700 12px var(--kw-font-ui, sans-serif);
+}
+.fnode {
+  cursor: pointer;
+}
+.fnode .ficon {
+  fill: #2b3a52;
+  stroke: url(#fgold);
+  stroke-width: 3;
+}
+.fnode.shared .ficon {
+  fill: #3b2f52;
+}
+.fnode .finit {
+  fill: #e8dcc0;
+  font: 600 20px var(--kw-font-display, serif);
+  pointer-events: none;
+}
+.fnode .flabel {
+  fill: rgba(12, 16, 24, 0.85);
+  stroke: rgba(201, 162, 74, 0.35);
+}
+.fnode .fname {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.15;
+  color: #efe6cf;
+  padding: 0 3px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fnode.sel .ficon {
+  stroke: #fff;
+  stroke-width: 4;
+  filter: drop-shadow(0 0 6px rgba(255, 220, 140, 0.8));
+}
+.fnode.drag {
+  opacity: 0.7;
+}
+.focusbar {
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  font-size: 12px;
+}
+.errbar {
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  padding: 8px 12px;
+  color: #e0656b;
+  cursor: pointer;
+}
+textarea.input.script {
+  height: auto;
+  padding: 6px 8px;
+  font: 12px/1.45 var(--kw-font-mono);
+  resize: vertical;
+  white-space: pre;
+  tab-size: 4;
+}
+.btn.danger {
+  color: #e0656b;
+  border-color: rgba(224, 101, 107, 0.4);
+}
+.filepanel .searchbox.static {
+  flex: none;
+}

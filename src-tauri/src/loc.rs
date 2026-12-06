@@ -101,6 +101,22 @@ pub fn search(entries: &[LocEntry], query: &str, limit: usize) -> LocSearch {
     LocSearch { total, entries: exact }
 }
 
+/// Values for many keys; entries are sorted by key, and a later file wins over an earlier one.
+pub fn get_many(entries: &[LocEntry], keys: &[String]) -> std::collections::HashMap<String, String> {
+    let mut out = std::collections::HashMap::new();
+    for k in keys {
+        let i = entries.partition_point(|e| e.key.as_str() < k.as_str());
+        let mut j = i;
+        while j < entries.len() && entries[j].key == *k {
+            j += 1;
+        }
+        if j > i {
+            out.insert(k.clone(), entries[j - 1].value.clone());
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

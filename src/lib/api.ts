@@ -91,6 +91,10 @@ export const api = {
     if (inTauri) return tauriInvoke("loc_languages", { game });
     return (await bridge("loc-languages", { game })).json();
   },
+  async locGet(game: string, lang: string, keys: string[]): Promise<Record<string, string>> {
+    if (inTauri) return tauriInvoke("loc_get", { game, lang, keys });
+    return post("loc-get", game, { lang, keys });
+  },
   async locSearch(game: string, lang: string, query: string, limit = 200): Promise<LocSearch> {
     if (inTauri) return tauriInvoke("loc_search", { game, lang, query, limit });
     return post("loc-search", game, { lang, query, limit });

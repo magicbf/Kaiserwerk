@@ -4,6 +4,7 @@ import { GameModule } from "./modules/GameModule";
 import { MapModule } from "./modules/MapModule";
 import { NewCountryModule } from "./modules/NewCountryModule";
 import { LocalisationModule } from "./modules/LocalisationModule";
+import { FocusModule } from "./modules/FocusModule";
 import { ModModule } from "./modules/ModModule";
 import { OverviewModule } from "./modules/OverviewModule";
 import { Placeholder } from "./modules/Placeholder";
@@ -28,6 +29,10 @@ function Current() {
       return <MapModule initialMode="political" level="country" />;
     case "wiz-country":
       return <NewCountryModule />;
+    case "focus":
+      return <FocusModule />;
+    case "wiz-focus":
+      return <FocusModule startNew />;
     case "loc":
       return <LocalisationModule />;
     case "settings":

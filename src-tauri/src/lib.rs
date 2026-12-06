@@ -98,20 +98,26 @@ async fn loc_languages(game: String) -> Result<Vec<String>, String> {
     Ok(loc::languages(&game_dir(&game)?))
 }
 
+fn loc_entries(cache: &LocCache, game: &str, lang: &str) -> Result<Arc<Vec<loc::LocEntry>>, String> {
+    let k = (game.to_string(), lang.to_string());
+    if let Some(e) = cache.0.lock().unwrap().get(&k) {
+        return Ok(e.clone());
+    }
+    let e = Arc::new(loc::load(&game_dir(game)?, lang)?);
+    cache.0.lock().unwrap().insert(k, e.clone());
+    Ok(e)
+}
+
 /// Search the game's own localisation for a language (indexed once, then cached).
 #[tauri::command]
 async fn loc_search(game: String, lang: String, query: String, limit: usize, cache: tauri::State<'_, LocCache>) -> Result<loc::LocSearch, String> {
-    let k = (game.clone(), lang.clone());
-    let hit = cache.0.lock().unwrap().get(&k).cloned();
-    let entries = match hit {
-        Some(e) => e,
-        None => {
-            let e = Arc::new(loc::load(&game_dir(&game)?, &lang)?);
-            cache.0.lock().unwrap().insert(k, e.clone());
-            e
-        }
-    };
-    Ok(loc::search(&entries, &query, limit.min(1000)))
+    Ok(loc::search(&loc_entries(&cache, &game, &lang)?, &query, limit.min(1000)))
+}
+
+/// Look up many keys at once (missing keys are left out).
+#[tauri::command]
+async fn loc_get(game: String, lang: String, keys: Vec<String>, cache: tauri::State<'_, LocCache>) -> Result<HashMap<String, String>, String> {
+    Ok(loc::get_many(&loc_entries(&cache, &game, &lang)?, &keys))
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -133,7 +139,8 @@ pub fn run() {
             game_read_file,
             game_list_files,
             loc_languages,
-            loc_search
+            loc_search,
+            loc_get
         ])
         .run(tauri::generate_context!())
         .expect("error while running Kaiserwerk");
