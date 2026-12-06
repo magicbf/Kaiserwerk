@@ -14,3 +14,16 @@ describe("summary", () => {
     expect([s.spirits, s.events, s.stations, s.songs]).toEqual([1, 1, 1, 2]);
   });
 });
+
+import { checkAssets } from "../shared/validate";
+describe("checkAssets", () => {
+  it("flags missing pictures and songs, accepts present ones", () => {
+    const files = new Map([
+      ["interface/a.gfx", 'spriteTypes = { spriteType = { name = "GFX_a" texturefile = "gfx/a.dds" } spriteType = { name = "GFX_b" texturefile = "gfx\\b.dds" } }'],
+      ["music/s.asset", 'music = { name = "x" file = "music/s/one.ogg" }\nmusic = { name = "y" file = "music/s/two.ogg" }'],
+    ]);
+    const have = new Set(["gfx/a.dds", "music/s/one.ogg"]);
+    const out = checkAssets(files, (r) => have.has(r));
+    expect(out.map((i) => i.message.split(" ")[1])).toEqual(["gfx/b.dds", "music/s/two.ogg"]);
+  });
+});

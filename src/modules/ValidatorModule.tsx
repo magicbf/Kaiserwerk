@@ -131,6 +131,26 @@ export function ValidatorModule() {
       out.push(...v.checkStates(states, mine, tags, sea));
     }
 
+    // Pictures and songs the mod points to: in the mod, or in the game's own folders.
+    {
+      const mine = new Set([...p.saved.keys(), ...[...p.pending].filter(([, x]) => x !== null).map(([k]) => k)].map((k) => k.split("\\").join("/").toLowerCase()));
+      const scripts = new Map([...all].filter(([r]) => r.endsWith(".gfx") || /^music\/.*\.asset$/i.test(r)));
+      const dirs = new Map<string, Set<string>>();
+      const wanted = new Set<string>();
+      for (const t of scripts.values()) for (const m of t.matchAll(/(?:texturefile|file)\s*=\s*"([^"]+)"/gi)) wanted.add(m[1].split("\\").join("/"));
+      for (const w of wanted) {
+        if (mine.has(w.toLowerCase())) continue;
+        const dir = w.slice(0, w.lastIndexOf("/"));
+        if (!dirs.has(dir)) dirs.set(dir, new Set((await api.gameListFiles(game!, dir).catch(() => [] as string[])).map((x) => x.split("\\").join("/").toLowerCase())));
+      }
+      out.push(...v.checkAssets(scripts, (rel) => {
+        const l = rel.toLowerCase();
+        if (mine.has(l)) return true;
+        const d = dirs.get(rel.slice(0, rel.lastIndexOf("/")));
+        return !!d && (d.has(l) || d.has(l.slice(l.lastIndexOf("/") + 1)));
+      }));
+    }
+
     const rank = (i: v.Issue) => (i.level === "error" ? 0 : 1);
     return out.sort((a, b) => rank(a) - rank(b) || a.file.localeCompare(b.file) || (a.line ?? 0) - (b.line ?? 0));
   }

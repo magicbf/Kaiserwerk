@@ -168,3 +168,22 @@ export function checkDescriptor(src: string | null): Issue[] {
   if (!/^\s*supported_version\s*=/m.test(src)) out.push({ level: "warning", file: "descriptor.mod", message: "descriptor.mod has no supported_version, so the launcher shows a version warning.", hint: 'Add supported_version="1.20.*"' });
   return out;
 }
+
+/** Pictures and songs the mod's own files point to must be in the mod (or the game); `known` says whether a path exists. */
+export function checkAssets(files: Map<string, string>, has: (rel: string) => boolean): Issue[] {
+  const out: Issue[] = [];
+  for (const [rel, src] of files) {
+    if (rel.endsWith(".gfx")) {
+      for (const m of src.matchAll(/texturefile\s*=\s*"([^"]+)"/gi)) {
+        const t = m[1].split("\\").join("/");
+        if (!has(t)) out.push({ level: "error", file: rel, line: lineAt(src, m.index ?? 0), message: `Picture ${t} is not in the mod or the game, so the game shows a blank.`, hint: "Pick the picture again in its editor, or add the file." });
+      }
+    } else if (/^music\/.*\.asset$/i.test(rel)) {
+      for (const m of src.matchAll(/\bfile\s*=\s*"([^"]+)"/gi)) {
+        const t = m[1].split("\\").join("/");
+        if (!has(t)) out.push({ level: "error", file: rel, line: lineAt(src, m.index ?? 0), message: `Song ${m[1]} is missing, so that track will not play.`, hint: "Open Music & radio and add the song again." });
+      }
+    }
+  }
+  return out;
+}

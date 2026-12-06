@@ -33,13 +33,13 @@ Build countries, states, focus trees and technology with visual editors instead 
 | ✅ | **Technology editor and wizard** | Research slots, categories and tech tree editing, with a guided wizard for new techs. |
 | ✅ | **Validator** | Catches broken references and mistakes before the game does. |
 | ✅ | **Auto-updates** | Signed releases delivered through the app. |
-| 🛠️ | Characters and leaders | Planned |
-| 🛠️ | Ideas and national spirits | Planned |
-| 🛠️ | Events and decisions | Planned |
-| 🛠️ | Click-built effects and conditions | Planned: build scripts from menus, no syntax to remember |
-| 🛠️ | Custom images | Planned |
-| 🛠️ | HOI4-style focus icon generator | Planned |
-| 🛠️ | Audio and music modding | Planned |
+| ✅ | **Characters and leaders** | Leaders, generals, admirals and advisors with traits, skills and portraits. Includes a portrait studio: build a face from parts with dice and locks, or paint your own photo into the game's style. |
+| ✅ | **Ideas and national spirits** | Pick modifiers from a searchable list with plain names, then give the spirit to a country. |
+| ✅ | **Events and decisions** | Click-built triggers, effects and options, with pictures and categories. No script syntax. |
+| ✅ | **Custom images and icon generator** | Flags, focus icons, decision icons and event pictures from your own picture, or drawn in the game's style. |
+| ✅ | **Music and custom radio** | Add MP3 or WAV songs (converted to OGG for you), name the station, add its picture, and get a working in-game station. Build a music-only mod or add a station to a bigger one. |
+| ✅ | **Overview and export** | What your mod contains at a glance, whether it is in your playset, and one-click export to the game's mod folder. |
+| 🛠️ | Technology bonuses from menus | Planned |
 
 ## Screenshots
 
@@ -59,6 +59,10 @@ Build countries, states, focus trees and technology with visual editors instead 
   <tr>
     <td><img src="docs/screenshots/02-states-brandenburg.png" alt="States view"><br><sub><b>States</b> with population and resources</sub></td>
     <td><img src="docs/screenshots/05-game-dlcs.png" alt="Game and DLCs"><br><sub><b>Game and DLCs</b> detected automatically</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/15-portrait-studio.png" alt="Portrait studio"><br><sub><b>Portrait studio</b></sub></td>
+    <td><img src="docs/screenshots/19-radio.png" alt="Radio builder"><br><sub><b>Radio builder</b></sub></td>
   </tr>
 </table>
 
