@@ -1,0 +1,20 @@
+// Screenshot of the New country wizard; run against a dev server with KW_MOD_ROOT set to a scratch folder.
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ channel: "msedge", args: ["--use-angle=d3d11", "--ignore-gpu-blocklist"] });
+const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 2 });
+await page.goto("http://localhost:1421/");
+await page.locator(".nav-item", { hasText: "Overview" }).click();
+await page.getByPlaceholder("Der Grosse Krieg").fill(`Wizard ${Date.now() % 100000}`);
+await page.getByRole("button", { name: "Create mod" }).click();
+await page.waitForTimeout(1500);
+await page.locator(".nav-item", { hasText: "New country" }).click();
+await page.waitForTimeout(3000);
+await page.getByPlaceholder("KWR").fill("RHL");
+await page.getByPlaceholder("Kaiserreich of Rhineland").fill("Rhineland Republic");
+await page.locator(".field", { hasText: "Adjective" }).locator("input").fill("Rhenish");
+await page.getByRole("button", { name: "Democratic" }).click();
+await page.getByPlaceholder("State id").fill("42");
+await page.waitForTimeout(800);
+await page.screenshot({ path: "docs/screenshots/07-new-country.png" });
+console.log("ok");
+await browser.close();
