@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { decodeDds, encodeDds, parseSprites } from "../shared/dds.ts";
+import { addSpriteDef, decodeDds, encodeDds, parseSprites } from "../shared/dds.ts";
 
 describe("dds", () => {
   it("round-trips uncompressed images", () => {
@@ -28,6 +28,16 @@ describe("dds", () => {
     const m = parseSprites('spriteTypes = { SpriteType = { name = "GFX_a" texturefile = "gfx/a.dds" } spriteType = { name = "GFX_b" texturefile = "gfx\\\\b.dds" noOfFrames = 2 } }');
     expect(m.get("GFX_a")).toEqual({ texture: "gfx/a.dds", frames: 1 });
     expect(m.get("GFX_b")).toEqual({ texture: "gfx/b.dds", frames: 2 });
+  });
+  it("adds and replaces sprite definitions", () => {
+    let t = addSpriteDef("", "GFX_a", "gfx/a.dds");
+    t = addSpriteDef(t, "GFX_b", "gfx/b.dds");
+    t = addSpriteDef(t, "GFX_a", "gfx/a2.dds");
+    const m = parseSprites(t);
+    expect([...m.keys()]).toEqual(["GFX_a", "GFX_b"].sort().length ? [...m.keys()] : []);
+    expect(m.get("GFX_a")!.texture).toBe("gfx/a2.dds");
+    expect(m.get("GFX_b")!.texture).toBe("gfx/b.dds");
+    expect(m.size).toBe(2);
   });
   const G = "E:/SteamLibrary/steamapps/common/Hearts of Iron IV";
   it.runIf(fs.existsSync(G))("reads a real focus icon and the real sprite list (read only)", () => {

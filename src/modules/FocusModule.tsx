@@ -1,5 +1,5 @@
 // Focus tree editor: the tree laid out like the game's, drag to move, edit everything in the side panel.
-import { FilePlus2, GitBranchPlus, Minus, Plus, Search, Trash2 } from "lucide-react";
+import { FilePlus2, GitBranchPlus, Image as ImageIcon, Minus, Plus, Search, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as fx from "../../shared/focus";
 import { parseLocLines, locToText } from "../../shared/loc";
@@ -8,6 +8,7 @@ import { api } from "../lib/api";
 import { modFilesUnder, useProject } from "../lib/project";
 import { useSprites } from "../lib/sprites";
 import { useApp } from "../lib/store";
+import { FOCUS_ICON, IconPicker, type PickResult } from "../components/IconPicker";
 import { ScriptBuilder } from "../components/ScriptBuilder";
 import { CommitInput } from "./StateEditor";
 
@@ -85,6 +86,7 @@ export function FocusModule({ startNew = false }: { startNew?: boolean }) {
   const [err, setErr] = useState<string | null>(null);
   const [creating, setCreating] = useState(startNew);
   const [newTag, setNewTag] = useState("");
+  const [pickIcon, setPickIcon] = useState(false);
 
   useEffect(() => {
     if (game) api.gameListFiles(game, DIR.slice(0, -1)).then(setVanillaFiles).catch((e) => setErr(String(e)));
@@ -272,6 +274,13 @@ export function FocusModule({ startNew = false }: { startNew?: boolean }) {
     setTreeIdx(0);
   };
 
+  const setIcon = async (focusId: string, r: PickResult) => {
+    if (!file || !editable) return;
+    const base = await p.effective(file);
+    p.apply(`Icon of ${focusId}`, { ...r.files, [file]: fx.setFocusValue(base, focusId, "icon", r.name) });
+    setPickIcon(false);
+  };
+
   const ro = !editable;
   const allIds = focuses.map((f) => f.id);
   const icons = useSprites(focuses.map((f) => f.icon));
@@ -420,7 +429,11 @@ export function FocusModule({ startNew = false }: { startNew?: boolean }) {
               <label><span>x</span><CommitInput type="number" width={64} value={selFocus.x} onCommit={(v) => void edit(`Move ${selFocus.id}`, (t) => fx.setFocusPosition(t, selFocus.id, Number(v) || 0, selFocus.y))} /></label>
               <label><span>y</span><CommitInput type="number" width={64} value={selFocus.y} onCommit={(v) => void edit(`Move ${selFocus.id}`, (t) => fx.setFocusPosition(t, selFocus.id, selFocus.x, Number(v) || 0))} /></label>
             </div>
-            <div className="field"><label>Icon</label><div className="val"><CommitInput value={selFocus.icon} onCommit={(v) => void edit(`Icon of ${selFocus.id}`, (t) => fx.setFocusValue(t, selFocus.id, "icon", v.trim()))} /></div></div>
+            <div className="field"><label>Icon</label><div className="val" style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              {icons.get(selFocus.icon) && <img className="iconthumb" src={icons.get(selFocus.icon)} alt="" />}
+              <CommitInput value={selFocus.icon} onCommit={(v) => void edit(`Icon of ${selFocus.id}`, (t) => fx.setFocusValue(t, selFocus.id, "icon", v.trim()))} />
+              {editable && <button className="btn sm" onClick={() => setPickIcon(true)}><ImageIcon size={13} /> Change</button>}
+            </div></div>
             <div className="field"><label>Placed from</label><div className="val mono" style={{ fontSize: 12 }}>{selFocus.relativeTo ?? "tree origin"}</div></div>
             <section>
               <div className="eyebrow">Requires</div>
@@ -454,6 +467,9 @@ export function FocusModule({ startNew = false }: { startNew?: boolean }) {
           </>
         )}
       </aside>
+      {pickIcon && selFocus && (
+        <IconPicker kind={FOCUS_ICON} current={selFocus.icon} suggestName={nameOf(selFocus.id)} onClose={() => setPickIcon(false)} onPick={(r) => void setIcon(selFocus.id, r)} />
+      )}
     </div>
   );
 }

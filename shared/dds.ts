@@ -154,3 +154,14 @@ export function parseSprites(src: string): Map<string, { texture: string; frames
   }
   return out;
 }
+
+/** Add (or replace) a sprite definition in an interface .gfx file's text. */
+export function addSpriteDef(src: string, name: string, texture: string): string {
+  const def = `\tSpriteType = {\n\t\tname = "${name}"\n\t\ttexturefile = "${texture}"\n\t}\n`;
+  if (!src.trim()) return `spriteTypes = {\n${def}}\n`;
+  const esc = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const existing = new RegExp(String.raw`[ \t]*spriteType\s*=\s*\{[^{}]*name\s*=\s*"${esc}"[^{}]*\}\r?\n?`, "i");
+  if (existing.test(src)) return src.replace(existing, def);
+  const end = src.lastIndexOf("}");
+  return end < 0 ? `${src}\n${def}` : `${src.slice(0, end)}${def}${src.slice(end)}`;
+}
