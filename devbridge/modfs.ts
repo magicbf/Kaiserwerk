@@ -9,7 +9,8 @@ export interface ModFile {
   content: string;
 }
 
-export const modRoot = () => path.join(hoi4UserDir(), "mod");
+// KW_MOD_ROOT lets the dev bridge run against a scratch folder for testing.
+export const modRoot = () => process.env.KW_MOD_ROOT ?? path.join(hoi4UserDir(), "mod");
 
 const norm = (p: string) => path.resolve(p).replace(/\//g, "\\").toLowerCase().replace(/\\+$/, "");
 const inside = (child: string, parent: string) => {

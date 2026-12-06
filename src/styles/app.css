@@ -816,3 +816,98 @@ input.input[type="number"] {
 .pill.selectable:hover {
   color: var(--kw-text-primary);
 }
+
+/* State editor */
+.inspector h2 .input {
+  font: inherit;
+  height: 36px;
+  padding: 0 8px;
+  background: transparent;
+  border-color: transparent;
+}
+.inspector h2 .input:hover,
+.inspector h2 .input:focus {
+  border-color: var(--kw-line-strong);
+  background: var(--kw-bg-deep);
+}
+.inspector .field .val {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.inspector .field .val .input {
+  width: auto;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.taglist .tag {
+  gap: 4px;
+}
+.chipx {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 2px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--kw-text-secondary);
+  cursor: pointer;
+}
+.chipx:hover {
+  background: var(--kw-state-danger);
+  color: #fff;
+}
+.numgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+}
+.numgrid label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--kw-text-secondary);
+}
+.numgrid .input {
+  height: 26px;
+  padding: 0 6px;
+  text-align: right;
+}
+.linkbtn {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--kw-brand-gold);
+  font: inherit;
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.painthint {
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.mapstage canvas.painting {
+  cursor: crosshair;
+}
+.inspector {
+  overflow-x: hidden;
+}
+.inspector .input {
+  max-width: 100%;
+}
+.inspector .field .val .input:not([style]) {
+  width: 130px;
+}

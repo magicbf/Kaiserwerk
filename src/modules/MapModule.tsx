@@ -5,6 +5,10 @@ import { buildColors, buildInfo, derive, MODES, RAMP_CSS, TERRAIN_COLORS, provin
 import { MapRenderer } from "../map/renderer";
 import { countryLabels, drawLabels, stateLabels } from "../map/labels";
 import { useApp, type MapData } from "../lib/store";
+import { useProject } from "../lib/project";
+import { useWorld } from "../lib/world";
+import { useStateOps } from "../lib/stateOps";
+import { ProvinceEdit, StateEditor } from "./StateEditor";
 
 export type PickLevel = "province" | "state" | "country";
 type Selection = { kind: "province"; id: number } | { kind: "state"; id: number } | { kind: "country"; tag: string } | null;
@@ -15,6 +19,7 @@ const pretty = (s: string) => s.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpp
 
 export function MapModule({ initialMode, level: initialLevel }: { initialMode: MapMode; level: PickLevel }) {
   const { map, mapLoading, mapError, loadMap, settings } = useApp();
+  const world = useWorld();
   useEffect(() => {
     if (settings.gamePath) loadMap();
   }, [settings.gamePath, loadMap]);
@@ -29,7 +34,7 @@ export function MapModule({ initialMode, level: initialLevel }: { initialMode: M
       </div>
     );
   if (mapError) return <div className="empty"><div className="inner"><h2>Could not load the map</h2><p className="mono">{mapError}</p></div></div>;
-  if (!map || mapLoading)
+  if (!map || !world || mapLoading)
     return (
       <div className="empty">
         <div className="inner">
@@ -39,11 +44,22 @@ export function MapModule({ initialMode, level: initialLevel }: { initialMode: M
         </div>
       </div>
     );
-  return <MapView data={map} initialMode={initialMode} initialLevel={initialLevel} />;
+  return <MapView data={map} meta={world} initialMode={initialMode} initialLevel={initialLevel} />;
 }
 
-function MapView({ data, initialMode, initialLevel }: { data: MapData; initialMode: MapMode; initialLevel: PickLevel }) {
-  const { meta, ids } = data;
+function MapView({ data, meta, initialMode, initialLevel }: { data: MapData; meta: MapMeta; initialMode: MapMode; initialLevel: PickLevel }) {
+  const { ids } = data;
+  const project = useProject();
+  const editable = !!project.mod;
+  const ops = useStateOps(meta);
+  const [gen, setGen] = useState(0);
+  const [paintTo, setPaintTo] = useState<number | null>(null);
+  const [stroke, setStroke] = useState<number[]>([]);
+  const metaRef = useRef(meta);
+  metaRef.current = meta;
+  useEffect(() => {
+    if (!editable) setPaintTo(null);
+  }, [editable]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const labelRef = useRef<HTMLCanvasElement>(null);
   const rendRef = useRef<MapRenderer | null>(null);
@@ -53,6 +69,10 @@ function MapView({ data, initialMode, initialLevel }: { data: MapData; initialMo
   const [hover, setHover] = useState<{ id: number; x: number; y: number } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [paintHint, setPaintHint] = useState(false);
+  useEffect(() => {
+    if (paintTo) setPaintHint(false);
+  }, [paintTo]);
 
   const d = useMemo(() => derive(meta), [meta]);
   const provById = useMemo(() => new Map(meta.provinces.map((p) => [p.id, p])), [meta]);
@@ -65,19 +85,21 @@ function MapView({ data, initialMode, initialLevel }: { data: MapData; initialMo
   useEffect(() => setMode(initialMode), [initialMode]);
   useEffect(() => setLevel(initialLevel), [initialLevel]);
 
-  // Create the renderer once.
+  // Create the renderer once per map image; state data changes only refresh its lookup textures.
+  const maxId = d.maxId;
   useEffect(() => {
+    const meta = metaRef.current;
     const canvas = canvasRef.current!;
     let r: MapRenderer;
     try {
-      r = new MapRenderer(canvas, ids, meta.width, meta.height, d.maxId);
+      r = new MapRenderer(canvas, ids, meta.width, meta.height, maxId);
     } catch (e) {
       setErr(String(e));
       return;
     }
     rendRef.current = r;
-    r.setInfo(buildInfo(meta, d, r.lutSize));
     r.resize();
+    setGen((g) => g + 1);
     // Start over Europe, like the game.
     const fit = canvas.height / meta.height;
     r.centerOn(meta.width * 0.53, meta.height * 0.27, Math.max(fit * 2.2, 0.6));
@@ -88,7 +110,14 @@ function MapView({ data, initialMode, initialLevel }: { data: MapData; initialMo
       r.dispose();
       rendRef.current = null;
     };
-  }, [ids, meta, d]);
+  }, [ids, maxId]);
+
+  useEffect(() => {
+    const r = rendRef.current;
+    if (!r) return;
+    r.setInfo(buildInfo(meta, d, r.lutSize));
+    r.requestDraw();
+  }, [meta, d, gen]);
 
   // Label overlay, redrawn after every map draw.
   useEffect(() => {
@@ -110,23 +139,23 @@ function MapView({ data, initialMode, initialLevel }: { data: MapData; initialMo
     return () => {
       r.onDraw = null;
     };
-  }, [mode, cLabels, sLabels]);
+  }, [mode, cLabels, sLabels, gen]);
 
   useEffect(() => {
     const r = rendRef.current;
     if (!r) return;
     r.mode = mode === "political" ? 0 : 1;
     r.setColors(buildColors(meta, d, mode, r.lutSize));
-  }, [mode, meta, d]);
+  }, [mode, meta, d, gen]);
 
   useEffect(() => {
     const r = rendRef.current;
     if (!r) return;
     r.selProv = sel?.kind === "province" ? sel.id : 0;
-    r.selState = sel?.kind === "state" ? sel.id : 0;
+    r.selState = paintTo ?? (sel?.kind === "state" ? sel.id : 0);
     r.selOwner = sel?.kind === "country" ? d.ownerIndex.get(sel.tag) ?? 0 : 0;
     r.requestDraw();
-  }, [sel, d]);
+  }, [sel, d, gen, paintTo]);
 
   const pickAt = (cx: number, cy: number) => {
     const r = rendRef.current!;
@@ -157,8 +186,22 @@ function MapView({ data, initialMode, initialLevel }: { data: MapData; initialMo
 
   // Pointer handling: drag to pan, click to select, wheel to zoom.
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const strokeRef = useRef<Set<number> | null>(null);
+  const addToStroke = (pid: number) => {
+    const set = strokeRef.current;
+    const p = provById.get(pid);
+    if (!set || !p || p.kind !== "land" || !p.state || p.state === paintTo || set.has(pid)) return;
+    set.add(pid);
+    setStroke([...set]);
+  };
   const onPointerDown = (e: React.PointerEvent) => {
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    if (paintTo && e.button === 0) {
+      strokeRef.current = new Set();
+      const rect = canvasRef.current!.getBoundingClientRect();
+      addToStroke(pickAt(e.clientX - rect.left, e.clientY - rect.top));
+      return;
+    }
     drag.current = { x: e.clientX, y: e.clientY, moved: false };
   };
   const onPointerMove = (e: React.PointerEvent) => {
@@ -177,6 +220,7 @@ function MapView({ data, initialMode, initialLevel }: { data: MapData; initialMo
       }
     }
     const id = pickAt(e.clientX - rect.left, e.clientY - rect.top);
+    if (strokeRef.current) addToStroke(id);
     if (r.hover !== id) {
       r.hover = id;
       r.requestDraw();
@@ -185,6 +229,14 @@ function MapView({ data, initialMode, initialLevel }: { data: MapData; initialMo
   };
   const onPointerUp = (e: React.PointerEvent) => {
     const rect = canvasRef.current!.getBoundingClientRect();
+    if (strokeRef.current) {
+      const pids = [...strokeRef.current];
+      strokeRef.current = null;
+      setStroke([]);
+      const target = paintTo ? meta.states.find((s) => s.id === paintTo) : undefined;
+      if (target && pids.length) void ops.moveProvinces(pids, target);
+      return;
+    }
     if (drag.current && !drag.current.moved) select(pickAt(e.clientX - rect.left, e.clientY - rect.top));
     drag.current = null;
     canvasRef.current!.classList.remove("dragging");
@@ -240,7 +292,7 @@ function MapView({ data, initialMode, initialLevel }: { data: MapData; initialMo
   return (
     <div className="mapview">
       <div className="mapstage">
-        <canvas ref={canvasRef} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerLeave={() => setHover(null)} />
+        <canvas ref={canvasRef} className={paintTo ? "painting" : ""} onContextMenu={(e) => e.preventDefault()} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerLeave={() => setHover(null)} />
         <canvas ref={labelRef} style={{ pointerEvents: "none" }} />
         {err && <div className="empty"><div className="inner"><h2>Map renderer unavailable</h2><p>{err}</p></div></div>}
 
@@ -281,20 +333,50 @@ function MapView({ data, initialMode, initialLevel }: { data: MapData; initialMo
             <Scan size={14} /> Country
           </button>
           <span style={{ width: 1, background: "var(--kw-line-strong)", margin: "4px 4px" }} />
+          <button
+            className={paintTo ? "on" : ""}
+            disabled={!editable}
+            title={!editable ? "Open or create a mod to edit the map" : paintTo ? "Stop painting" : "Paint provinces into the selected state (right-drag pans)"}
+            onClick={() => {
+              if (paintTo) return setPaintTo(null);
+              const target = sel?.kind === "state" ? sel.id : sel?.kind === "province" ? provById.get(sel.id)?.state : undefined;
+              if (target) setPaintTo(target);
+              else setPaintHint(true);
+            }}
+          >
+            <Paintbrush size={14} /> Paint
+          </button>
           {[
-            [Paintbrush, "Paint"],
             [Lasso, "Lasso"],
             [Split, "Split"],
             [Merge, "Merge"],
           ].map(([Icon, label]) => {
             const I = Icon as typeof Paintbrush;
             return (
-              <button key={label as string} disabled title="Editing tools unlock once a mod is open">
+              <button key={label as string} disabled title={label === "Split" ? "Select a province and use New state in the inspector" : "Coming soon"}>
                 <I size={14} /> {label as string}
               </button>
             );
           })}
         </div>
+
+        {(paintTo || paintHint) && (
+          <div className="floating painthint">
+            {paintTo ? (
+              <>
+                <Paintbrush size={14} /> Painting into <b>{d.stateById.get(paintTo)?.name ?? paintTo}</b>
+                {stroke.length > 0 && <span className="muted">· {stroke.length} provinces</span>}
+                <span className="muted">· drag over provinces, right-drag to pan</span>
+                <button className="btn sm ghost" onClick={() => setPaintTo(null)}>Done</button>
+              </>
+            ) : (
+              <>
+                Select a state first, then press Paint.
+                <button className="btn sm ghost" onClick={() => setPaintHint(false)}>OK</button>
+              </>
+            )}
+          </div>
+        )}
 
         <div className="floating zoombar">
           <button onClick={() => zoomBtn(1.4)} aria-label="Zoom in"><Plus size={16} /></button>
@@ -318,6 +400,9 @@ function MapView({ data, initialMode, initialLevel }: { data: MapData; initialMo
           </div>
         )}
       </div>
+      <datalist id="kw-tags">
+        {meta.countries.map((c) => <option key={c.tag} value={c.tag}>{c.name}</option>)}
+      </datalist>
       <Inspector
         sel={sel}
         meta={meta}
@@ -325,6 +410,7 @@ function MapView({ data, initialMode, initialLevel }: { data: MapData; initialMo
         stateById={d.stateById}
         countryByTag={countryByTag}
         regionOfProv={d.regionOfProv}
+        edit={editable ? { ops, paintTo, setPaintTo } : null}
         onSelect={(s, focus) => {
           setSel(s);
           if (!focus) return;
@@ -372,6 +458,7 @@ interface InspectorProps {
   stateById: Map<number, StateInfo>;
   countryByTag: Map<string, CountryInfo>;
   regionOfProv: Map<number, number>;
+  edit: { ops: ReturnType<typeof useStateOps>; paintTo: number | null; setPaintTo: (id: number | null) => void } | null;
   onSelect: (s: Selection, focus?: boolean) => void;
 }
 
@@ -386,7 +473,7 @@ function CountryTag({ tag, countryByTag, onSelect }: { tag: string; countryByTag
 }
 
 function Inspector(props: InspectorProps) {
-  const { sel, meta, provById, stateById, countryByTag, regionOfProv, onSelect } = props;
+  const { sel, meta, provById, stateById, countryByTag, regionOfProv, onSelect, edit } = props;
   const ro = (
     <div className="readonly-note">
       <Lock size={13} />
@@ -436,7 +523,8 @@ function Inspector(props: InspectorProps) {
         {s?.provinceBuildings[String(p.id)] && (
           <div className="field"><label>Buildings</label><div className="val">{Object.entries(s.provinceBuildings[String(p.id)]).map(([k, v]) => `${pretty(k)} ${v}`).join(" · ")}</div></div>
         )}
-        {ro}
+        {edit && p.kind === "land" && <ProvinceEdit pid={p.id} s={s} ops={edit.ops} onNewState={(id) => onSelect({ kind: "state", id })} />}
+        {!edit && ro}
       </aside>
     );
   }
@@ -444,6 +532,19 @@ function Inspector(props: InspectorProps) {
   if (sel.kind === "state") {
     const s = stateById.get(sel.id);
     if (!s) return <aside className="inspector" />;
+    if (edit)
+      return (
+        <aside className="inspector">
+          <StateEditor
+            s={s}
+            ops={edit.ops}
+            countryByTag={countryByTag}
+            onSelectProvince={(pid) => onSelect({ kind: "province", id: pid }, true)}
+            painting={edit.paintTo === s.id}
+            onPaint={() => edit.setPaintTo(edit.paintTo === s.id ? null : s.id)}
+          />
+        </aside>
+      );
     const b = s.buildings;
     return (
       <aside className="inspector">
