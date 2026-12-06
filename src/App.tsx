@@ -5,6 +5,7 @@ import { MapModule } from "./modules/MapModule";
 import { NewCountryModule } from "./modules/NewCountryModule";
 import { LocalisationModule } from "./modules/LocalisationModule";
 import { FocusModule } from "./modules/FocusModule";
+import { CharactersModule } from "./modules/CharactersModule";
 import { TechModule } from "./modules/TechModule";
 import { ValidatorModule } from "./modules/ValidatorModule";
 import { ModModule } from "./modules/ModModule";
@@ -35,6 +36,8 @@ function Current() {
       return <FocusModule />;
     case "wiz-focus":
       return <FocusModule startNew />;
+    case "characters":
+      return <CharactersModule />;
     case "tech":
       return <TechModule />;
     case "wiz-tech":

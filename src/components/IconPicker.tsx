@@ -22,6 +22,10 @@ export interface IconKind {
   gfxFile: string;
   /** the game's sprite definition files to browse */
   browse: string[];
+  /** a second, smaller picture made at the same time (its sprite is the main name plus the suffix) */
+  small?: { width: number; height: number; suffix: string };
+  /** only list sprites whose name matches */
+  only?: RegExp;
 }
 
 export const FOCUS_ICON: IconKind = {
@@ -33,7 +37,20 @@ export const FOCUS_ICON: IconKind = {
   browse: ["interface/goals.gfx"],
 };
 
+export const PORTRAIT: IconKind = {
+  label: "Portrait",
+  width: 156,
+  height: 210,
+  small: { width: 34, height: 51, suffix: "_small" },
+  prefix: "GFX_portrait_kw_",
+  dir: "gfx/leaders/KW/",
+  gfxFile: "interface/kaiserwerk_portraits.gfx",
+  browse: ["interface/_leader_portraits.gfx"],
+  only: /^GFX_portrait_(?!.*_small$)/i,
+};
+
 export interface PickResult {
+  /** the large sprite; a small one is name + the kind's suffix */
   name: string;
   /** files to write into the mod (path -> content; .dds as base64) */
   files: Record<string, string>;
@@ -65,7 +82,7 @@ export function IconPicker({ kind, current, suggestName, onPick, onClose }: { ki
       const names = new Set<string>();
       for (const f of kind.browse) for (const k of parseSprites(await api.gameReadFile(game, f).catch(() => "")).keys()) names.add(k);
       for (const [, t] of modFilesUnder(p, "interface/")) for (const k of parseSprites(t).keys()) names.add(k);
-      if (live) setAll([...names].filter((n) => !/_shine(_|$)/i.test(n)).sort());
+      if (live) setAll([...names].filter((n) => !/_shine(_|$)/i.test(n) && (!kind.only || kind.only.test(n))).sort());
     })();
     return () => {
       live = false;
@@ -105,13 +122,17 @@ export function IconPicker({ kind, current, suggestName, onPick, onClose }: { ki
     await renderArt(c, spec);
     const bytes = encodeDds(canvasToImage(c));
     const texture = `${kind.dir}${spriteName.replace(/^GFX_/, "")}.dds`;
-    onPick({
-      name: spriteName,
-      files: {
-        [texture]: toBase64(bytes),
-        [kind.gfxFile]: addSpriteDef(p.current(kind.gfxFile) ?? "", spriteName, texture),
-      },
-    });
+    const files: Record<string, string> = { [texture]: toBase64(bytes) };
+    let gfx = addSpriteDef(p.current(kind.gfxFile) ?? "", spriteName, texture);
+    if (kind.small) {
+      const sc = document.createElement("canvas");
+      await renderArt(sc, { ...spec, width: kind.small.width, height: kind.small.height });
+      const sName = spriteName + kind.small.suffix;
+      const sTex = `${kind.dir}${sName.replace(/^GFX_/, "")}.dds`;
+      files[sTex] = toBase64(encodeDds(canvasToImage(sc)));
+      gfx = addSpriteDef(gfx, sName, sTex);
+    }
+    onPick({ name: spriteName, files: { ...files, [kind.gfxFile]: gfx } });
   };
 
   const onFile = async (f: File | undefined) => {
