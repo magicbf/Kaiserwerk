@@ -1,5 +1,6 @@
 //! Kaiserwerk core. Commands mirror the dev bridge in devbridge/plugin.ts.
 mod gameinfo;
+mod loc;
 mod locator;
 mod map;
 mod model;
@@ -11,6 +12,9 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use tauri::ipc::Response;
+
+#[derive(Default)]
+struct LocCache(Mutex<HashMap<(String, String), Arc<Vec<loc::LocEntry>>>>);
 
 #[derive(Default)]
 struct MapCache(Mutex<HashMap<String, Arc<(model::MapMeta, map::Raster)>>>);
@@ -89,12 +93,34 @@ async fn game_list_files(game: String, rel_dir: String) -> Result<Vec<String>, S
     modfs::list_game_files(&game_dir(&game)?, &rel_dir)
 }
 
+#[tauri::command]
+async fn loc_languages(game: String) -> Result<Vec<String>, String> {
+    Ok(loc::languages(&game_dir(&game)?))
+}
+
+/// Search the game's own localisation for a language (indexed once, then cached).
+#[tauri::command]
+async fn loc_search(game: String, lang: String, query: String, limit: usize, cache: tauri::State<'_, LocCache>) -> Result<loc::LocSearch, String> {
+    let k = (game.clone(), lang.clone());
+    let hit = cache.0.lock().unwrap().get(&k).cloned();
+    let entries = match hit {
+        Some(e) => e,
+        None => {
+            let e = Arc::new(loc::load(&game_dir(&game)?, &lang)?);
+            cache.0.lock().unwrap().insert(k, e.clone());
+            e
+        }
+    };
+    Ok(loc::search(&entries, &query, limit.min(1000)))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_process::init())
         .manage(MapCache::default())
+        .manage(LocCache::default())
         .invoke_handler(tauri::generate_handler![
             detect_installs,
             validate_game_dir,
@@ -105,7 +131,9 @@ pub fn run() {
             mod_read_files,
             mod_write_files,
             game_read_file,
-            game_list_files
+            game_list_files,
+            loc_languages,
+            loc_search
         ])
         .run(tauri::generate_context!())
         .expect("error while running Kaiserwerk");

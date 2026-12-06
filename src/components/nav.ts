@@ -77,7 +77,7 @@ export const NAV: NavGroup[] = [
       { id: "ideas", label: "Ideas & spirits", icon: Landmark },
       { id: "events", label: "Events", icon: CalendarDays },
       { id: "decisions", label: "Decisions", icon: ScrollText },
-      { id: "loc", label: "Localisation", icon: Languages },
+      { id: "loc", label: "Localisation", icon: Languages, ready: true },
     ],
   },
   {

@@ -1,6 +1,7 @@
 // One API for the UI. In the desktop app it calls the Rust core through Tauri commands;
 // in a plain browser (npm run dev) it calls the dev bridge served by Vite.
 import type { DetectResult, GameInfo, MapMeta } from "../../shared/types";
+import type { LocSearch } from "../../shared/loc";
 
 export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -85,6 +86,14 @@ export const api = {
   async gameListFiles(game: string, relDir: string): Promise<string[]> {
     if (inTauri) return tauriInvoke("game_list_files", { game, relDir });
     return post("game-list-files", game, { relDir });
+  },
+  async locLanguages(game: string): Promise<string[]> {
+    if (inTauri) return tauriInvoke("loc_languages", { game });
+    return (await bridge("loc-languages", { game })).json();
+  },
+  async locSearch(game: string, lang: string, query: string, limit = 200): Promise<LocSearch> {
+    if (inTauri) return tauriInvoke("loc_search", { game, lang, query, limit });
+    return post("loc-search", game, { lang, query, limit });
   },
   /** Ask the user for a folder. Returns null if cancelled or unsupported. */
   async pickFolder(title: string): Promise<string | null> {

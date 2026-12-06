@@ -980,3 +980,61 @@ input.input[type="number"] {
   flex: 1;
   accent-color: var(--kw-brand-gold);
 }
+
+/* Localisation */
+.locbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.searchbox.static {
+  position: relative;
+  top: auto;
+  right: auto;
+  flex: 0 1 420px;
+  border: 1px solid var(--kw-line-strong);
+  border-radius: var(--kw-radius-sm);
+  background: var(--kw-bg-deep);
+}
+.locnew {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.loctable {
+  width: 100%;
+  border-collapse: collapse;
+}
+.loctable td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--kw-line);
+  vertical-align: top;
+}
+.loctable td.key {
+  width: 34%;
+  font-size: 12px;
+  color: var(--kw-text-secondary);
+  padding-top: 10px;
+  word-break: break-all;
+}
+.loctable td.act {
+  width: 36px;
+}
+.loctable tr.mine td.key {
+  color: var(--kw-brand-gold);
+}
+.loctable tr.mine td:first-child {
+  box-shadow: inset 3px 0 0 var(--kw-brand-gold);
+}
+.loctable textarea.input {
+  height: auto;
+  padding: 6px 10px;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.4;
+}
+.loctable .orig {
+  font-size: 11px;
+  margin-top: 3px;
+}

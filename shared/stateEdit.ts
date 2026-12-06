@@ -107,9 +107,9 @@ export function setLocKey(text: string, lang: string, key: string, value: string
   const header = `l_${lang}:`;
   if (!text.trim()) text = `﻿${header}\n`;
   if (!text.startsWith("﻿")) text = "﻿" + text;
-  const esc = value.replace(/"/g, '\\"');
+  const esc = value.replace(/"/g, '\\"').replace(/\r?\n/g, "\\n");
   const line = ` ${key}:0 "${esc}"`;
-  const re = new RegExp(`^\\s*${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}:\\d*\\s*".*"\\s*$`, "m");
-  if (re.test(text)) return text.replace(re, line);
+  const re = new RegExp(`^\\s*${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}:\\d*\\s*".*$`, "m");
+  if (re.test(text)) return text.replace(re, () => line);
   return text.replace(/\s*$/, "") + "\n" + line + "\n";
 }

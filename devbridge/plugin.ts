@@ -1,13 +1,16 @@
 // Vite plugin: serves the core API over HTTP so the UI runs in a normal browser during
 // development. The packaged app uses the Rust core through Tauri commands instead.
-// This bridge never writes anywhere: it only reads the game install and the Documents folder.
+// It reads the game install (never writes there) and writes only inside the mod folder, through modfs.ts.
 import type { Plugin } from "vite";
 import { detectInstalls, isGameDir } from "./detect.ts";
 import { readGameInfo } from "./gameinfo.ts";
 import { buildMap, type ProvinceRaster } from "./map.ts";
 import type { MapMeta } from "../shared/types.ts";
+import { languages, loadLoc } from "./loc.ts";
+import { searchLoc, type LocEntry } from "../shared/loc.ts";
 import { createMod, listGameFiles, readFiles, readGameFile, writeFiles } from "./modfs.ts";
 
+const locCache = new Map<string, LocEntry[]>();
 const cache = new Map<string, { meta: MapMeta; raster: ProvinceRaster }>();
 
 function mapFor(game: string) {
@@ -49,7 +52,13 @@ export function devBridge(): Plugin {
             if (url.pathname === "/mod-write-files") return json(writeFiles(game, body.modPath, body.files ?? [], body.deletes ?? []));
             if (url.pathname === "/game-read-file") return json(readGameFile(game, body.rel));
             if (url.pathname === "/game-list-files") return json(listGameFiles(game, body.relDir));
+            if (url.pathname === "/loc-search") {
+              const k = `${game}|${body.lang}`;
+              if (!locCache.has(k)) locCache.set(k, loadLoc(game, body.lang));
+              return json(searchLoc(locCache.get(k)!, body.query ?? "", Math.min(1000, body.limit ?? 200)));
+            }
           }
+          if (url.pathname === "/loc-languages") return json(languages(game));
           if (url.pathname === "/game-info") return json(readGameInfo(game));
           if (url.pathname === "/map-meta") return json(mapFor(game).meta);
           if (url.pathname === "/map-ids") {
