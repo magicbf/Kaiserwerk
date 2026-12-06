@@ -20,6 +20,7 @@ export type ModuleId =
   | "events"
   | "decisions"
   | "units"
+  | "models"
   | "radio"
   | "loc"
   | "validator"

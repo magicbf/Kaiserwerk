@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Shell } from "./components/Shell";
 import { useApp } from "./lib/store";
 import { GameModule } from "./modules/GameModule";
@@ -8,6 +9,7 @@ import { FocusModule } from "./modules/FocusModule";
 import { CharactersModule } from "./modules/CharactersModule";
 import { IdeasModule } from "./modules/IdeasModule";
 import { EventsModule } from "./modules/EventsModule";
+const ModelsModule = lazy(() => import("./modules/ModelsModule").then((m) => ({ default: m.ModelsModule })));
 import { UnitsModule } from "./modules/UnitsModule";
 import { DecisionsModule } from "./modules/DecisionsModule";
 import { RadioModule } from "./modules/RadioModule";
@@ -47,6 +49,8 @@ function Current() {
       return <IdeasModule />;
     case "events":
       return <EventsModule />;
+    case "models":
+      return <Suspense fallback={<div className="page muted">Loading…</div>}><ModelsModule /></Suspense>;
     case "units":
       return <UnitsModule />;
     case "decisions":

@@ -269,7 +269,7 @@ export function useProject(): ProjectCtx {
 
 /** All mod files under a folder, with pending edits applied (null entries removed). */
 /** Image files are held as base64 text inside the project. */
-export const isBinary = (rel: string) => /\.(tga|dds|png|ogg)$/i.test(rel);
+export const isBinary = (rel: string) => /\.(tga|dds|png|ogg|mesh)$/i.test(rel);
 
 export function modFilesUnder(p: Pick<ProjectCtx, "saved" | "pending">, prefix: string): Map<string, string> {
   const out = new Map<string, string>();

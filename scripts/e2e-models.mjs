@@ -1,0 +1,22 @@
+// Open a .glb, size it next to the infantryman, add it to the mod. Needs :1421 + KW_MOD_ROOT. Argument: path to a .glb
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ channel: "msedge", args: ["--use-angle=d3d11", "--enable-unsafe-swiftshader"] });
+const page = await browser.newPage({ viewport: { width: 1500, height: 950 } });
+page.on("pageerror", (e) => console.log("PAGEERROR", e.message));
+page.on("console", (m) => m.type() === "error" && !/500/.test(m.text()) && console.log("CONSOLE", m.text()));
+await page.goto("http://localhost:1421/");
+await page.locator(".nav-item", { hasText: "Overview" }).click();
+await page.getByPlaceholder("Der Grosse Krieg").fill(`Model E2E ${Date.now() % 100000}`);
+await page.getByRole("button", { name: "Create mod" }).click();
+await page.waitForTimeout(1500);
+await page.locator(".nav-item", { hasText: "3D models" }).click();
+await page.waitForTimeout(800);
+await page.locator("input[type=file]").setInputFiles(process.argv[2]);
+await page.waitForTimeout(2500);
+await page.screenshot({ path: "docs/screenshots/24-models.png" });
+await page.getByRole("button", { name: "Add to my mod" }).click();
+await page.waitForTimeout(800);
+console.log(await page.locator(".chared").last().innerText().then((t) => t.split("\n").slice(-4).join(" | ")));
+await page.keyboard.press("Control+s");
+await page.waitForTimeout(1500);
+await browser.close();

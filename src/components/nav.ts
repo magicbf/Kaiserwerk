@@ -22,6 +22,7 @@ import {
   type LucideIcon,
   Music,
   Swords,
+  Box,
 } from "lucide-react";
 import type { ModuleId } from "../lib/store";
 
@@ -80,6 +81,7 @@ export const NAV: NavGroup[] = [
       { id: "events", label: "Events", icon: CalendarDays, ready: true },
       { id: "decisions", label: "Decisions", icon: ScrollText, ready: true },
       { id: "units", label: "Units & divisions", icon: Swords, ready: true },
+      { id: "models", label: "3D models", icon: Box, ready: true },
       { id: "radio", label: "Music & radio", icon: Music, ready: true },
       { id: "loc", label: "Localisation", icon: Languages, ready: true },
     ],

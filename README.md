@@ -42,7 +42,8 @@ Build countries, states, focus trees and technology with visual editors instead 
 | ✅ | **Units and divisions** | Build division templates on a click grid with live combat width, manpower and equipment. Tweak unit stats, or make a new unit type from an existing one. |
 | ✅ | **Technology bonuses** | Pick bonuses from a searchable list and per-unit-type stats, with no script text. |
 | ✅ | **Share: zip and Steam Workshop** | One-click zip. A Workshop checklist, thumbnail maker, page text, and the files for a steamcmd upload. Kaiserwerk never uploads for you and never sees your Steam password. |
-| 🛠️ | 3D models | Planned |
+| ✅ | **3D models (still)** | Open a glb, gltf or obj, see it next to a game soldier, tank or battleship at true scale, and add it to your mod as a still model for props, buildings or a unit's look. No skeleton or animation yet. |
+| 🛠️ | Animated units | Planned |
 
 ## Screenshots
 

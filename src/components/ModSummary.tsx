@@ -12,7 +12,7 @@ export function useModSummary() {
   const p = useProject();
   return useMemo(() => {
     const all = new Map<string, string>();
-    for (const pre of PREFIXES) for (const [k, v] of modFilesUnder(p, pre)) if (!/\.(ogg|dds|tga|png)$/i.test(k)) all.set(k, v);
+    for (const pre of PREFIXES) for (const [k, v] of modFilesUnder(p, pre)) if (!/\.(ogg|dds|tga|png|mesh)$/i.test(k)) all.set(k, v);
     const sum = summarise(all);
     sum.files = new Set([...p.saved.keys(), ...[...p.pending].filter(([, v]) => v !== null).map(([k]) => k)]).size;
     return sum;
