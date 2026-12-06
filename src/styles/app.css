@@ -1732,3 +1732,17 @@ textarea.input.script {
 .skills { display: flex; gap: 8px; flex-wrap: wrap; }
 .skill { display: flex; flex-direction: column; font-size: 11px; gap: 2px; }
 .skill input { width: 62px; }
+
+/* portrait studio */
+.modal.studio { width: min(980px, 96vw); }
+.studio-body { display: grid; grid-template-columns: 270px 1fr; gap: 16px; min-height: 0; }
+.studio-preview { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.studio-small { display: flex; gap: 10px; align-items: flex-end; }
+.studio-controls { display: flex; flex-direction: column; min-height: 0; }
+.studio-scroll { overflow: auto; max-height: 56vh; display: flex; flex-direction: column; gap: 8px; padding-top: 8px; }
+.catrow { display: flex; gap: 6px; align-items: center; }
+.catrow b { flex: 0 0 190px; font-size: 12.5px; }
+.catrow select.input { flex: 1; min-width: 0; }
+.swatches { display: flex; flex-wrap: wrap; gap: 3px; }
+.swatches .sw { width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(255,255,255,.2); padding: 0; }
+.swatches .sw.on { outline: 2px solid var(--gold, #c9a24a); }

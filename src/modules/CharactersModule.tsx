@@ -1,6 +1,6 @@
 // Characters & leaders: pick a country, see its people with their portraits, make new leaders, generals,
 // admirals and advisors with forms. The mod's characters live in one generated file per country.
-import { Copy, ImageIcon, Plus, Trash2, UserRoundPlus } from "lucide-react";
+import { Copy, ImageIcon, Plus, Trash2, UserRoundPlus, Wand2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import {
   ADVISOR_SLOTS, characterId, charFile, parseCharacters, parseIdeologies, parseTraitNames, removeCharacter, upsertCharacter,
@@ -9,6 +9,7 @@ import {
 import { locToText, parseLocLines, removeLocKey } from "../../shared/loc";
 import { setLocKey } from "../../shared/stateEdit";
 import { IconPicker, PORTRAIT, type PickResult } from "../components/IconPicker";
+import { PortraitStudio } from "../components/PortraitStudio";
 import { api } from "../lib/api";
 import { modFilesUnder, useProject } from "../lib/project";
 import { useSprites } from "../lib/sprites";
@@ -47,6 +48,7 @@ export function CharactersModule() {
   const [extra, setExtra] = useState<Record<string, string>>({});
   const [isNew, setIsNew] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [studio, setStudio] = useState(false);
   const [names, setNames] = useState<Record<string, string>>({});
   const [ideologies, setIdeologies] = useState<Map<string, string[]>>(new Map());
   const [leaderTraits, setLeaderTraits] = useState<string[]>([]);
@@ -149,6 +151,7 @@ export function CharactersModule() {
 
   const onPick = (r: PickResult) => {
     setPicking(false);
+    setStudio(false);
     if (!draft) return;
     setDraft({ ...draft, portrait: r.name, portraitSmall: Object.keys(r.files).length ? r.name + PORTRAIT.small!.suffix : draft.portraitSmall });
     setExtra((e) => ({ ...e, ...r.files }));
@@ -231,6 +234,7 @@ export function CharactersModule() {
                     </select>
                   </div></div>
                   <button className="btn sm" onClick={() => setPicking(true)}><ImageIcon size={13} /> {draft.portrait ? "Change portrait" : "Choose a portrait"}</button>
+                  <button className="btn sm" style={{ marginLeft: 6 }} onClick={() => setStudio(true)}><Wand2 size={13} /> Portrait studio</button>
                   {draft.portrait && <div className="muted mono" style={{ fontSize: 11 }}>{draft.portrait}</div>}
                 </div>
               </div>
@@ -303,6 +307,7 @@ export function CharactersModule() {
           )}
         </div>
       </div>
+      {studio && <PortraitStudio name={draftName} onPick={onPick} onClose={() => setStudio(false)} />}
       {picking && <IconPicker kind={PORTRAIT} current={draft?.portrait ?? ""} suggestName={draftName || "person"} onPick={onPick} onClose={() => setPicking(false)} />}
     </div>
   );
