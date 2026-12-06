@@ -21,6 +21,7 @@ import {
   WandSparkles,
   type LucideIcon,
   Music,
+  Swords,
 } from "lucide-react";
 import type { ModuleId } from "../lib/store";
 
@@ -78,6 +79,7 @@ export const NAV: NavGroup[] = [
       { id: "ideas", label: "Ideas & spirits", icon: Landmark, ready: true },
       { id: "events", label: "Events", icon: CalendarDays, ready: true },
       { id: "decisions", label: "Decisions", icon: ScrollText, ready: true },
+      { id: "units", label: "Units & divisions", icon: Swords, ready: true },
       { id: "radio", label: "Music & radio", icon: Music, ready: true },
       { id: "loc", label: "Localisation", icon: Languages, ready: true },
     ],

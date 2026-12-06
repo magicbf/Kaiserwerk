@@ -8,6 +8,7 @@ import { FocusModule } from "./modules/FocusModule";
 import { CharactersModule } from "./modules/CharactersModule";
 import { IdeasModule } from "./modules/IdeasModule";
 import { EventsModule } from "./modules/EventsModule";
+import { UnitsModule } from "./modules/UnitsModule";
 import { DecisionsModule } from "./modules/DecisionsModule";
 import { RadioModule } from "./modules/RadioModule";
 import { TechModule } from "./modules/TechModule";
@@ -46,6 +47,8 @@ function Current() {
       return <IdeasModule />;
     case "events":
       return <EventsModule />;
+    case "units":
+      return <UnitsModule />;
     case "decisions":
       return <DecisionsModule />;
     case "radio":

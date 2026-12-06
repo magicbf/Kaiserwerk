@@ -39,7 +39,9 @@ Build countries, states, focus trees and technology with visual editors instead 
 | ✅ | **Custom images and icon generator** | Flags, focus icons, decision icons and event pictures from your own picture, or drawn in the game's style. |
 | ✅ | **Music and custom radio** | Add MP3 or WAV songs (converted to OGG for you), name the station, add its picture, and get a working in-game station. Build a music-only mod or add a station to a bigger one. |
 | ✅ | **Overview and export** | What your mod contains at a glance, whether it is in your playset, and one-click export to the game's mod folder. |
-| 🛠️ | Technology bonuses from menus | Planned |
+| ✅ | **Units and divisions** | Build division templates on a click grid with live combat width, manpower and equipment. Tweak unit stats, or make a new unit type from an existing one. |
+| ✅ | **Technology bonuses** | Pick bonuses from a searchable list and per-unit-type stats, with no script text. |
+| 🛠️ | 3D models and Workshop upload | Planned |
 
 ## Screenshots
 

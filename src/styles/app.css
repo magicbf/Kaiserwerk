@@ -1771,3 +1771,19 @@ textarea.input.script {
 .tilenum { font-family: var(--font-display, inherit); font-size: 22px; line-height: 1.1; }
 
 .bonusgroup { border-left: 2px solid var(--kw-border, #3a4048); margin: 8px 0; padding-left: 10px; }
+
+.dgridwrap { display: flex; gap: 22px; margin: 10px 0; }
+.dgrid { display: grid; gap: 4px; }
+.dcell { height: 40px; border-radius: 6px; border: 1px dashed var(--kw-border, #3a4048); background: transparent; color: var(--muted, #8b95a1); font-size: 11px; font-weight: 600; }
+.dcell.on { border-style: solid; background: var(--surface-2, rgba(255,255,255,.07)); color: var(--text); }
+.dcell.sup.on { background: rgba(120,160,200,.16); }
+.dcell:hover { border-color: var(--accent, #c9a24a); }
+.dstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px; }
+.dstats > div { display: flex; flex-direction: column; font-size: 11px; }
+.dstats b { font-size: 18px; }
+.dbar { height: 4px; border-radius: 2px; background: rgba(255,255,255,.08); margin-top: 4px; }
+.dbar i { display: block; height: 100%; border-radius: 2px; background: var(--accent, #c9a24a); }
+.unitstats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.unitpicklist { display: flex; flex-direction: column; max-height: 50vh; overflow: auto; margin-top: 8px; }
+.unitpicklist button { display: flex; align-items: center; gap: 8px; text-align: left; padding: 6px 8px; border-radius: 6px; color: var(--text); }
+.unitpicklist button:hover { background: var(--surface-2, rgba(255,255,255,.07)); }
