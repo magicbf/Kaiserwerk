@@ -76,7 +76,7 @@ export const NAV: NavGroup[] = [
       { id: "tech", label: "Technology & research", icon: FlaskConical, ready: true },
       { id: "ideas", label: "Ideas & spirits", icon: Landmark, ready: true },
       { id: "events", label: "Events", icon: CalendarDays, ready: true },
-      { id: "decisions", label: "Decisions", icon: ScrollText },
+      { id: "decisions", label: "Decisions", icon: ScrollText, ready: true },
       { id: "loc", label: "Localisation", icon: Languages, ready: true },
     ],
   },

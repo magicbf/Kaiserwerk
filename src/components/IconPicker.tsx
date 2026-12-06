@@ -57,6 +57,28 @@ export const EVENT_PICTURE: IconKind = {
   browse: ["interface/eventpictures.gfx"],
 };
 
+export const DECISION_ICON: IconKind = {
+  label: "Decision icon",
+  width: 33,
+  height: 32,
+  prefix: "GFX_decision_kw_",
+  dir: "gfx/interface/decisions/",
+  gfxFile: "interface/kaiserwerk_decisions.gfx",
+  browse: ["interface/decisions.gfx"],
+  only: /^GFX_decision_(?!category)/i,
+};
+
+export const CATEGORY_ICON: IconKind = {
+  label: "Category icon",
+  width: 51,
+  height: 40,
+  prefix: "GFX_decision_category_kw_",
+  dir: "gfx/interface/decisions/",
+  gfxFile: "interface/kaiserwerk_decisions.gfx",
+  browse: ["interface/decisions.gfx"],
+  only: /^GFX_decision_category/i,
+};
+
 export const PORTRAIT: IconKind = {
   label: "Portrait",
   width: 156,
