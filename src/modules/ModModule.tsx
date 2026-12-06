@@ -2,6 +2,7 @@ import { Redo2, Save, Undo2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getBlock, getStr, items, parse } from "../../shared/script";
 import { setItems, setValue } from "../../shared/edit";
+import { ModSummary } from "../components/ModSummary";
 import { useProject } from "../lib/project";
 import { useApp } from "../lib/store";
 
@@ -53,6 +54,10 @@ export function ModModule() {
         Your mod lives in <span className="mono">{p.mod.path}</span>. Saving writes the changed files there and keeps the launcher's descriptor in step. Nothing is ever written to the
         game folder.
       </p>
+      <div className="card" style={{ marginBottom: 14, maxWidth: 900 }}>
+        <h3>What is in this mod</h3>
+        <ModSummary />
+      </div>
       <div className="cards">
         <div className="card">
           <h3>Mod details</h3>

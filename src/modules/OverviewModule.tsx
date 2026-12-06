@@ -1,5 +1,6 @@
 import { FolderOpen, Plus, Save, X } from "lucide-react";
 import { useState } from "react";
+import { ModSummary } from "../components/ModSummary";
 import { useProject } from "../lib/project";
 import { useApp } from "../lib/store";
 
@@ -54,8 +55,9 @@ export function OverviewModule() {
             </button>
           </div>
           <div className="muted mono" style={{ fontSize: 11, marginTop: 6 }}>{project.mod.path}</div>
+          <ModSummary />
           <div className="muted" style={{ marginTop: 8 }}>
-            {project.saved.size} files in the mod · {project.dirty ? `${project.pending.size} unsaved changes` : "all changes saved"}
+            {project.saved.size} files saved · {project.dirty ? `${project.pending.size} unsaved changes` : "all changes saved"}
             {project.lastSaved && ` · last saved ${project.lastSaved.toLocaleTimeString()}`}
           </div>
         </div>

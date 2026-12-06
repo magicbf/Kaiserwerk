@@ -1764,3 +1764,8 @@ textarea.input.script {
 .radiopic img { height: 100%; object-fit: cover; object-position: left; }
 .songrow { display: flex; gap: 8px; align-items: center; padding: 4px 0; flex-wrap: wrap; }
 .songrow > .input:first-of-type { flex: 1; min-width: 160px; }
+
+.tiles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.tile { display: flex; flex-direction: column; align-items: flex-start; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--text); min-width: 96px; text-align: left; }
+.tile:hover { border-color: var(--gold, #c9a24a); }
+.tilenum { font-family: var(--font-display, inherit); font-size: 22px; line-height: 1.1; }
