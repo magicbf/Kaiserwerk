@@ -124,6 +124,17 @@ export function writeFiles(game: string, modPath: string, files: ModFile[], dele
   return targets.length;
 }
 
+/** Shared copies of a mod go to <mod root>/Kaiserwerk exports/, never into a mod folder or the game. */
+export function writeExports(game: string, files: ModFile[]): string {
+  const base = path.join(modRoot(), "Kaiserwerk exports");
+  const targets = files.map((f) => {
+    relOk(f.path);
+    return [checkedWritePath(path.join(base, f.path), game), f.base64 ? Buffer.from(f.content, "base64") : f.content] as const;
+  });
+  for (const [t, c] of targets) atomicWrite(t, c);
+  return base;
+}
+
 export function readGameFile(game: string, rel: string): string {
   relOk(rel);
   return fs.readFileSync(path.join(game, rel), "utf8");

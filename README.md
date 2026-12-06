@@ -41,7 +41,8 @@ Build countries, states, focus trees and technology with visual editors instead 
 | ✅ | **Overview and export** | What your mod contains at a glance, whether it is in your playset, and one-click export to the game's mod folder. |
 | ✅ | **Units and divisions** | Build division templates on a click grid with live combat width, manpower and equipment. Tweak unit stats, or make a new unit type from an existing one. |
 | ✅ | **Technology bonuses** | Pick bonuses from a searchable list and per-unit-type stats, with no script text. |
-| 🛠️ | 3D models and Workshop upload | Planned |
+| ✅ | **Share: zip and Steam Workshop** | One-click zip. A Workshop checklist, thumbnail maker, page text, and the files for a steamcmd upload. Kaiserwerk never uploads for you and never sees your Steam password. |
+| 🛠️ | 3D models | Planned |
 
 ## Screenshots
 

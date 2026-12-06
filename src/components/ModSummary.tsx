@@ -8,16 +8,21 @@ import type { ModuleId } from "../lib/store";
 
 const PREFIXES = ["common/", "events/", "history/states/", "music/"];
 
-export function ModSummary() {
+export function useModSummary() {
   const p = useProject();
-  const { game, setModule } = useApp();
-  const s = useMemo(() => {
+  return useMemo(() => {
     const all = new Map<string, string>();
     for (const pre of PREFIXES) for (const [k, v] of modFilesUnder(p, pre)) if (!/\.(ogg|dds|tga|png)$/i.test(k)) all.set(k, v);
     const sum = summarise(all);
     sum.files = new Set([...p.saved.keys(), ...[...p.pending].filter(([, v]) => v !== null).map(([k]) => k)]).size;
     return sum;
   }, [p.saved, p.pending, p.revision]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+export function ModSummary() {
+  const p = useProject();
+  const { game, setModule } = useApp();
+  const s = useModSummary();
   if (!p.mod) return null;
 
   const tiles: [string, number, ModuleId][] = [

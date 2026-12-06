@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { getBlock, getStr, items, parse } from "../../shared/script";
 import { setItems, setValue } from "../../shared/edit";
 import { ModSummary } from "../components/ModSummary";
+import { ShareMod } from "../components/ShareMod";
 import { useProject } from "../lib/project";
 import { useApp } from "../lib/store";
 
@@ -103,6 +104,7 @@ export function ModModule() {
           <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>Ctrl+S saves, Ctrl+Z undoes, Ctrl+Y redoes.</div>
         </div>
       </div>
+      <ShareMod />
     </div>
   );
 }

@@ -1,0 +1,23 @@
+// Zip + Workshop files. Needs :1421 + KW_MOD_ROOT.
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ channel: "msedge", args: ["--use-angle=d3d11"] });
+const page = await browser.newPage({ viewport: { width: 1500, height: 1250 } });
+page.on("pageerror", (e) => console.log("PAGEERROR", e.message));
+await page.goto("http://localhost:1421/");
+await page.locator(".nav-item", { hasText: "Overview" }).click();
+await page.getByPlaceholder("Der Grosse Krieg").fill(`Share E2E ${Date.now() % 100000}`);
+await page.getByRole("button", { name: "Create mod" }).click();
+await page.waitForTimeout(1500);
+await page.locator(".nav-item", { hasText: "Mod & export" }).click();
+await page.waitForTimeout(800);
+await page.getByRole("button", { name: /Use as thumbnail/ }).click();
+await page.waitForTimeout(500);
+await page.getByRole("button", { name: /Save to mod folder/ }).click();
+await page.waitForTimeout(1200);
+await page.getByRole("button", { name: "Prepare Workshop upload" }).click();
+await page.waitForTimeout(800);
+await page.getByRole("button", { name: "Make a zip" }).click();
+await page.waitForTimeout(1500);
+await page.screenshot({ path: "docs/screenshots/23-share.png", fullPage: true });
+console.log(await page.locator(".card .mono").last().textContent());
+await browser.close();

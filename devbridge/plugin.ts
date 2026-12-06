@@ -8,7 +8,7 @@ import { buildMap, type ProvinceRaster } from "./map.ts";
 import type { MapMeta } from "../shared/types.ts";
 import { languages, loadLoc } from "./loc.ts";
 import { searchLoc, type LocEntry } from "../shared/loc.ts";
-import { createMod, listGameFiles, readFiles, readGameFile, readGameBinary, writeFiles } from "./modfs.ts";
+import { createMod, listGameFiles, readFiles, readGameFile, readGameBinary, writeExports, writeFiles } from "./modfs.ts";
 
 const locCache = new Map<string, LocEntry[]>();
 const cache = new Map<string, { meta: MapMeta; raster: ProvinceRaster }>();
@@ -50,6 +50,7 @@ export function devBridge(): Plugin {
             if (url.pathname === "/mod-create") return json(createMod(game, body.name, body.tags ?? []));
             if (url.pathname === "/mod-read-files") return json(readFiles(game, body.modPath, body.prefix ?? ""));
             if (url.pathname === "/mod-write-files") return json(writeFiles(game, body.modPath, body.files ?? [], body.deletes ?? []));
+            if (url.pathname === "/export-files") return json(writeExports(game, body.files ?? []));
             if (url.pathname === "/game-read-file") return json(readGameFile(game, body.rel));
             if (url.pathname === "/game-read-binary") return json(readGameBinary(game, body.rel));
             if (url.pathname === "/game-list-files") return json(listGameFiles(game, body.relDir));

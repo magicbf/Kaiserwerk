@@ -79,6 +79,11 @@ export const api = {
     if (inTauri) return tauriInvoke("mod_write_files", { game, modPath, files, deletes });
     return post("mod-write-files", game, { modPath, files, deletes });
   },
+  /** Shared copies of the mod (zip, Workshop files) go to <mod root>/Kaiserwerk exports; returns that folder. */
+  async exportFiles(game: string, files: ModFile[]): Promise<string> {
+    if (inTauri) return tauriInvoke("export_files", { game, files });
+    return post("export-files", game, { files });
+  },
   async gameReadFile(game: string, rel: string): Promise<string> {
     if (inTauri) return tauriInvoke("game_read_file", { game, rel });
     return post("game-read-file", game, { rel });

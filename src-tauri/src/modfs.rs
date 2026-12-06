@@ -199,6 +199,21 @@ pub fn write_files(game: &Path, mod_path: &str, files: &[ModFile], deletes: &[St
     Ok(targets.len())
 }
 
+/// Shared copies of a mod (zip, Workshop files) go to `<mod root>/Kaiserwerk exports/<path>`: inside the mod root, never in a mod folder or the game.
+pub fn write_exports(game: &Path, files: &[ModFile]) -> Result<String, String> {
+    let base = mod_root().join("Kaiserwerk exports");
+    let mut targets = Vec::new();
+    for f in files {
+        rel_ok(&f.path)?;
+        let bytes = if f.base64 { b64_decode(&f.content)? } else { f.content.clone().into_bytes() };
+        targets.push((guard(&base.join(&f.path), game)?, bytes));
+    }
+    for (t, bytes) in &targets {
+        atomic_write(t, bytes)?;
+    }
+    Ok(base.to_string_lossy().into_owned())
+}
+
 /// The launcher reads `<mod root>/<folder>.mod`: the mod's descriptor plus a `path` line.
 fn sync_outer_descriptor(game: &Path, dir: &Path) -> Result<(), String> {
     let inner = fs::read(dir.join("descriptor.mod")).map_err(|e| e.to_string())?;

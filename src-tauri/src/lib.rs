@@ -84,6 +84,11 @@ async fn mod_write_files(game: String, mod_path: String, files: Vec<modfs::ModFi
 }
 
 #[tauri::command]
+async fn export_files(game: String, files: Vec<modfs::ModFile>) -> Result<String, String> {
+    modfs::write_exports(&game_dir(&game)?, &files)
+}
+
+#[tauri::command]
 async fn game_read_file(game: String, rel: String) -> Result<String, String> {
     modfs::read_game_file(&game_dir(&game)?, &rel)
 }
@@ -142,6 +147,7 @@ pub fn run() {
             mod_create,
             mod_read_files,
             mod_write_files,
+            export_files,
             game_read_file,
             game_read_binary,
             game_list_files,
