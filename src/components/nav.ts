@@ -50,7 +50,7 @@ export const NAV: NavGroup[] = [
     title: "Wizards",
     items: [
       { id: "wiz-country", label: "New country", icon: WandSparkles, ready: true },
-      { id: "wiz-tech", label: "New technology", icon: Lightbulb },
+      { id: "wiz-tech", label: "New technology", icon: Lightbulb, ready: true },
       { id: "wiz-focus", label: "New focus tree", icon: GitBranchPlus, ready: true },
     ],
   },
@@ -73,7 +73,7 @@ export const NAV: NavGroup[] = [
     title: "Content",
     items: [
       { id: "focus", label: "Focus trees", icon: Network, ready: true },
-      { id: "tech", label: "Technology & research", icon: FlaskConical },
+      { id: "tech", label: "Technology & research", icon: FlaskConical, ready: true },
       { id: "ideas", label: "Ideas & spirits", icon: Landmark },
       { id: "events", label: "Events", icon: CalendarDays },
       { id: "decisions", label: "Decisions", icon: ScrollText },

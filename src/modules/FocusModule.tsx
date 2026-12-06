@@ -14,7 +14,7 @@ const GX = 96; // game layout: one x step
 const GY = 130; // one y step
 const LOC_FILE = "localisation/english/replace/kaiserwerk_focus_l_english.yml";
 
-function ScriptBox({ value, onCommit, placeholder, readOnly }: { value: string; onCommit: (v: string) => void; placeholder?: string; readOnly?: boolean }) {
+export function ScriptBox({ value, onCommit, placeholder, readOnly }: { value: string; onCommit: (v: string) => void; placeholder?: string; readOnly?: boolean }) {
   const [v, setV] = useState(value);
   useEffect(() => setV(value), [value]);
   return (
@@ -31,7 +31,7 @@ function ScriptBox({ value, onCommit, placeholder, readOnly }: { value: string; 
   );
 }
 
-function FocusList({ label, ids, all, onChange, readOnly }: { label: string; ids: string[]; all: string[]; onChange: (ids: string[]) => void; readOnly: boolean }) {
+export function FocusList({ label, ids, all, onChange, readOnly }: { label: string; ids: string[]; all: string[]; onChange: (ids: string[]) => void; readOnly: boolean }) {
   const [add, setAdd] = useState("");
   const listId = `fl-${label.replace(/\W/g, "")}`;
   return (
