@@ -37,6 +37,16 @@ export const FOCUS_ICON: IconKind = {
   browse: ["interface/goals.gfx"],
 };
 
+export const IDEA_ICON: IconKind = {
+  label: "Idea picture",
+  width: 60,
+  height: 68,
+  prefix: "GFX_idea_kw_",
+  dir: "gfx/interface/ideas/",
+  gfxFile: "interface/kaiserwerk_ideas.gfx",
+  browse: ["interface/ideas.gfx"],
+};
+
 export const PORTRAIT: IconKind = {
   label: "Portrait",
   width: 156,

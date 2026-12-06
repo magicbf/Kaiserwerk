@@ -1746,3 +1746,12 @@ textarea.input.script {
 .swatches { display: flex; flex-wrap: wrap; gap: 3px; }
 .swatches .sw { width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(255,255,255,.2); padding: 0; }
 .swatches .sw.on { outline: 2px solid var(--gold, #c9a24a); }
+
+.ideapic { width: 22px; height: 24px; flex: none; display: inline-grid; place-items: center; }
+.ideapic img { max-width: 100%; max-height: 100%; }
+.modrow { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
+.modname { flex: 1; font-size: 13px; }
+.modadd { position: relative; margin-top: 6px; }
+.modhits { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 8px; margin-top: 4px; max-height: 260px; overflow: auto; }
+.modhits button { text-align: left; padding: 6px 10px; display: flex; gap: 8px; justify-content: space-between; color: var(--text); }
+.modhits button:hover { background: rgba(255,255,255,.07); }
