@@ -7,6 +7,7 @@ import { toBase64 } from "../../shared/flag";
 import { getBlock, getStr, items, parse } from "../../shared/script";
 import { describeMod, HOI4_APPID, readiness, suggestTags, uploadScript, workshopVdf } from "../../shared/workshop";
 import { makeZip } from "../../shared/zip";
+import { guideSections, guideText } from "../../shared/guide";
 import { api } from "../lib/api";
 import { isBinary, modFilesUnder, useProject } from "../lib/project";
 import { useApp } from "../lib/store";
@@ -55,7 +56,10 @@ export function ShareMod() {
       files.set(`${folder}.mod`, enc.encode(outer));
       const z = await makeZip(files);
       const file = `${folder}-${version.replace(/[^\w.\-]+/g, "_")}.zip`;
-      const base = await api.exportFiles(game, [{ path: `${folder}/${file}`, content: toBase64(z), base64: true }]);
+      const base = await api.exportFiles(game, [
+        { path: `${folder}/${file}`, content: toBase64(z), base64: true },
+        { path: `${folder}/HOW_TO_SHARE.txt`, content: guideText({ name, folder, zip: file, modPath: p.mod.path }) },
+      ]);
       setMsg(`Zip made: ${base}\\${folder}\\${file}. Friends unpack it into Documents\\Paradox Interactive\\Hearts of Iron IV\\mod.`);
     } catch (e) {
       setMsg(String(e instanceof Error ? e.message : e));
@@ -74,6 +78,7 @@ export function ShareMod() {
         { path: `${folder}/workshop/workshop.vdf`, content: vdf },
         { path: `${folder}/workshop/upload.cmd`, content: uploadScript("workshop.vdf") },
         { path: `${folder}/workshop/description.txt`, content: text },
+        { path: `${folder}/HOW_TO_SHARE.txt`, content: guideText({ name, folder, zip: `${folder}-${version.replace(/[^w.-]+/g, "_")}.zip`, modPath: p.mod.path }) },
       ]);
       setMsg(`Workshop files written to ${base}\\${folder}\\workshop.`);
     } catch (e) {
@@ -192,6 +197,16 @@ export function ShareMod() {
           After the first upload, paste the item's id into the field above so later runs update it instead of making a new one. App id for HOI4 is <span className="mono">{HOI4_APPID}</span>.
           <button className="btn sm ghost" style={{ marginLeft: 6 }} onClick={() => copy(text)}><Copy size={12} /> Copy page text</button>
         </div>
+      </div>
+      <div className="card" style={{ gridColumn: "1 / -1" }}>
+        <h3>Step by step</h3>
+        {guideSections({ name, folder, zip: `${folder}-${version.replace(/[^w.-]+/g, "_")}.zip`, modPath: p.mod.path }).map((sec) => (
+          <details key={sec.title} style={{ marginBottom: 8 }} open={sec.title.startsWith("A")}>
+            <summary style={{ cursor: "pointer", fontWeight: 600 }}>{sec.title}</summary>
+            <ol style={{ lineHeight: 1.6, margin: "8px 0 0 18px" }}>{sec.steps.map((t) => <li key={t}>{t}</li>)}</ol>
+          </details>
+        ))}
+        <div className="muted" style={{ fontSize: 12 }}>The same steps are saved as HOW_TO_SHARE.txt next to your zip.</div>
       </div>
       {msg && <div className="card" style={{ gridColumn: "1 / -1" }}><span className="mono" style={{ fontSize: 12 }}>{msg}</span></div>}
     </div>
