@@ -2,8 +2,6 @@
 //! Every write in the app goes through `checked_write_path`, which only allows paths inside
 //! the user's HOI4 mod folder (Documents\Paradox Interactive\Hearts of Iron IV\mod) and
 //! refuses anything inside a known game install.
-#![allow(dead_code)] // the writer arrives with the editors
-
 use std::path::{Component, Path, PathBuf};
 
 fn normalize(p: &Path) -> PathBuf {
@@ -18,6 +16,10 @@ fn normalize(p: &Path) -> PathBuf {
         }
     }
     out
+}
+
+pub fn normalized(p: &Path) -> PathBuf {
+    normalize(p)
 }
 
 fn lower(p: &Path) -> String {

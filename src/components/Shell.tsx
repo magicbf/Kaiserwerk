@@ -1,4 +1,5 @@
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Redo2, Save, Undo2 } from "lucide-react";
+import { useProject } from "../lib/project";
 import { useState, type ReactNode } from "react";
 import { useApp } from "../lib/store";
 import { NAV, NAV_ITEMS } from "./nav";
@@ -68,14 +69,26 @@ function TopBar() {
   const { module, setModule, game } = useApp();
   const item = NAV_ITEMS.find((i) => i.id === module);
   const enabledMods = game?.playset?.mods.filter((m) => m.enabled).length ?? 0;
+  const p = useProject();
   return (
     <header className="topbar">
       <h1>{item?.label}</h1>
       <span className="crumb">{item?.group}</span>
       <span className="spacer" />
-      <span className="crumb">
-        Mod: <span style={{ color: "var(--kw-text-primary)" }}>none open</span>
-      </span>
+      <button className="chip" onClick={() => setModule(p.mod ? "mod-export" : "overview")} title={p.mod?.path}>
+        {p.mod && <span className="dot" style={{ background: p.dirty ? "var(--kw-state-warning)" : "var(--kw-state-success)" }} />}
+        Mod: <span style={{ color: "var(--kw-text-primary)" }}>{p.mod?.name ?? "none open"}</span>
+      </button>
+      {p.mod && (
+        <>
+          <button className="btn sm ghost" disabled={!p.canUndo} onClick={p.undo} title={p.canUndo ? `Undo: ${p.canUndo} (Ctrl+Z)` : "Nothing to undo"}>
+            <Undo2 size={15} />
+          </button>
+          <button className="btn sm ghost" disabled={!p.canRedo} onClick={p.redo} title={p.canRedo ? `Redo: ${p.canRedo} (Ctrl+Y)` : "Nothing to redo"}>
+            <Redo2 size={15} />
+          </button>
+        </>
+      )}
       {game && (
         <>
           <button className="chip" onClick={() => setModule("game")} title={game.install.versionName ?? ""}>
@@ -90,8 +103,13 @@ function TopBar() {
           </button>
         </>
       )}
-      <button className="btn primary" disabled title="Open or create a mod first">
-        Export
+      <button
+        className="btn primary"
+        disabled={!p.mod || !p.dirty || p.saving}
+        onClick={() => void p.save()}
+        title={p.mod ? "Save changes to your mod folder (Ctrl+S)" : "Open or create a mod first"}
+      >
+        <Save size={14} /> {p.saving ? "Saving…" : p.dirty ? `Save (${p.pending.size})` : "Saved"}
       </button>
     </header>
   );

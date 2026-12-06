@@ -6,6 +6,7 @@ import { detectInstalls, isGameDir } from "./detect.ts";
 import { readGameInfo } from "./gameinfo.ts";
 import { buildMap, type ProvinceRaster } from "./map.ts";
 import type { MapMeta } from "../shared/types.ts";
+import { createMod, listGameFiles, readFiles, readGameFile, writeFiles } from "./modfs.ts";
 
 const cache = new Map<string, { meta: MapMeta; raster: ProvinceRaster }>();
 
@@ -22,7 +23,7 @@ export function devBridge(): Plugin {
   return {
     name: "kaiserwerk-dev-bridge",
     configureServer(server) {
-      server.middlewares.use("/__kw", (req, res) => {
+      server.middlewares.use("/__kw", async (req, res) => {
         const url = new URL(req.url ?? "/", "http://localhost");
         const game = url.searchParams.get("game") ?? "";
         const json = (v: unknown) => {
@@ -38,6 +39,16 @@ export function devBridge(): Plugin {
           if (!isGameDir(game)) {
             res.statusCode = 400;
             return json({ error: `Not a Hearts of Iron IV folder: ${game}` });
+          }
+          if (req.method === "POST") {
+            const chunks: Buffer[] = [];
+            for await (const c of req) chunks.push(c as Buffer);
+            const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+            if (url.pathname === "/mod-create") return json(createMod(game, body.name, body.tags ?? []));
+            if (url.pathname === "/mod-read-files") return json(readFiles(game, body.modPath, body.prefix ?? ""));
+            if (url.pathname === "/mod-write-files") return json(writeFiles(game, body.modPath, body.files ?? [], body.deletes ?? []));
+            if (url.pathname === "/game-read-file") return json(readGameFile(game, body.rel));
+            if (url.pathname === "/game-list-files") return json(listGameFiles(game, body.relDir));
           }
           if (url.pathname === "/game-info") return json(readGameInfo(game));
           if (url.pathname === "/map-meta") return json(mapFor(game).meta);

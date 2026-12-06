@@ -25,6 +25,22 @@ async function bridge(path: string, params: Record<string, string | string[]> = 
   return res;
 }
 
+export interface ModFile {
+  path: string;
+  content: string;
+}
+
+async function post<T>(path: string, game: string, body: unknown): Promise<T> {
+  const res = await fetch(`/__kw/${path}?${new URLSearchParams({ game })}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const j = await res.json();
+  if (!res.ok) throw new Error(j.error ?? String(res.status));
+  return j as T;
+}
+
 export const api = {
   async detectInstalls(remembered: string[]): Promise<DetectResult> {
     if (inTauri) return tauriInvoke("detect_installs", { remembered });
@@ -46,6 +62,27 @@ export const api = {
   async mapIds(game: string): Promise<Uint16Array> {
     const buf = inTauri ? await tauriInvoke<ArrayBuffer>("map_ids", { game }) : await (await bridge("map-ids", { game })).arrayBuffer();
     return new Uint16Array(buf);
+  },
+  async modCreate(game: string, name: string, tags: string[]): Promise<{ path: string; descriptor: string }> {
+    if (inTauri) return tauriInvoke("mod_create", { game, name, tags });
+    return post("mod-create", game, { name, tags });
+  },
+  async modReadFiles(game: string, modPath: string, prefix = ""): Promise<ModFile[]> {
+    if (inTauri) return tauriInvoke("mod_read_files", { game, modPath, prefix });
+    return post("mod-read-files", game, { modPath, prefix });
+  },
+  /** Writes only inside the Documents mod folder; the core refuses anything else. */
+  async modWriteFiles(game: string, modPath: string, files: ModFile[], deletes: string[] = []): Promise<number> {
+    if (inTauri) return tauriInvoke("mod_write_files", { game, modPath, files, deletes });
+    return post("mod-write-files", game, { modPath, files, deletes });
+  },
+  async gameReadFile(game: string, rel: string): Promise<string> {
+    if (inTauri) return tauriInvoke("game_read_file", { game, rel });
+    return post("game-read-file", game, { rel });
+  },
+  async gameListFiles(game: string, relDir: string): Promise<string[]> {
+    if (inTauri) return tauriInvoke("game_list_files", { game, relDir });
+    return post("game-list-files", game, { relDir });
   },
   /** Ask the user for a folder. Returns null if cancelled or unsupported. */
   async pickFolder(title: string): Promise<string | null> {

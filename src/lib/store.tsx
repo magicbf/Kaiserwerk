@@ -28,14 +28,15 @@ interface Settings {
   gamePath: string | null;
   manualPaths: string[];
   navCollapsed: boolean;
+  lastMod: { name: string; path: string } | null;
 }
 
 const KEY = "kaiserwerk.settings.v1";
 const loadSettings = (): Settings => {
   try {
-    return { gamePath: null, manualPaths: [], navCollapsed: false, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+    return { gamePath: null, manualPaths: [], navCollapsed: false, lastMod: null, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
   } catch {
-    return { gamePath: null, manualPaths: [], navCollapsed: false };
+    return { gamePath: null, manualPaths: [], navCollapsed: false, lastMod: null };
   }
 };
 

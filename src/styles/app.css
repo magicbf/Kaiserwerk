@@ -787,3 +787,32 @@ select {
   padding-left: 18px;
   color: var(--kw-text-muted);
 }
+
+/* ---------- Form controls ---------- */
+.input,
+select.input {
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--kw-radius-sm);
+  border: 1px solid var(--kw-line-strong);
+  background: var(--kw-bg-deep);
+  color: var(--kw-text-primary);
+  outline: none;
+  user-select: text;
+}
+.input:focus {
+  border-color: var(--kw-brand-gold);
+}
+input.input[type="number"] {
+  font-family: var(--kw-font-mono);
+}
+.pill.selectable {
+  cursor: pointer;
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+}
+.pill.selectable:hover {
+  color: var(--kw-text-primary);
+}

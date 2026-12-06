@@ -41,9 +41,9 @@ export const NAV: NavGroup[] = [
   {
     title: "Project",
     items: [
-      { id: "overview", label: "Overview", icon: FolderOpen },
+      { id: "overview", label: "Overview", icon: FolderOpen, ready: true },
       { id: "game", label: "Game & DLCs", icon: HardDrive, ready: true },
-      { id: "mod-export", label: "Mod & export", icon: Download },
+      { id: "mod-export", label: "Mod & export", icon: Download, ready: true },
     ],
   },
   {

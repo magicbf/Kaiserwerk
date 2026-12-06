@@ -3,6 +3,7 @@ mod gameinfo;
 mod locator;
 mod map;
 mod model;
+mod modfs;
 mod safety;
 mod script;
 
@@ -63,13 +64,49 @@ async fn map_ids(game: String, cache: tauri::State<'_, MapCache>) -> Result<Resp
     Ok(Response::new(bytes))
 }
 
+#[tauri::command]
+async fn mod_create(game: String, name: String, tags: Vec<String>) -> Result<modfs::CreatedMod, String> {
+    modfs::create_mod(&game_dir(&game)?, &name, &tags)
+}
+
+#[tauri::command]
+async fn mod_read_files(game: String, mod_path: String, prefix: String) -> Result<Vec<modfs::ModFile>, String> {
+    modfs::read_files(&game_dir(&game)?, &mod_path, &prefix)
+}
+
+#[tauri::command]
+async fn mod_write_files(game: String, mod_path: String, files: Vec<modfs::ModFile>, deletes: Vec<String>) -> Result<usize, String> {
+    modfs::write_files(&game_dir(&game)?, &mod_path, &files, &deletes)
+}
+
+#[tauri::command]
+async fn game_read_file(game: String, rel: String) -> Result<String, String> {
+    modfs::read_game_file(&game_dir(&game)?, &rel)
+}
+
+#[tauri::command]
+async fn game_list_files(game: String, rel_dir: String) -> Result<Vec<String>, String> {
+    modfs::list_game_files(&game_dir(&game)?, &rel_dir)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_process::init())
         .manage(MapCache::default())
-        .invoke_handler(tauri::generate_handler![detect_installs, validate_game_dir, game_info, map_meta, map_ids])
+        .invoke_handler(tauri::generate_handler![
+            detect_installs,
+            validate_game_dir,
+            game_info,
+            map_meta,
+            map_ids,
+            mod_create,
+            mod_read_files,
+            mod_write_files,
+            game_read_file,
+            game_list_files
+        ])
         .run(tauri::generate_context!())
         .expect("error while running Kaiserwerk");
 }
