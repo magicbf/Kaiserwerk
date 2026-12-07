@@ -34,6 +34,7 @@ export type ModuleId =
   | "radio"
   | "loc"
   | "validator"
+  | "conflicts"
   | "script"
   | "settings";
 

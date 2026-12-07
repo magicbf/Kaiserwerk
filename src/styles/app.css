@@ -1847,3 +1847,8 @@ textarea.input.script {
 .rulerow.changed { border-color: var(--kw-gold, #c9a24a); background: #c9a24a14; }
 .rulename { flex: 1; min-width: 0; }
 .ruleedit { display: flex; align-items: center; gap: 6px; flex: none; }
+
+/* Conflicts */
+.conflict { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin: 6px 0; border-radius: 8px; border: 1px solid var(--kw-line-strong); background: #ffffff06; }
+.conflict.error { border-left: 3px solid #e0707a; }
+.conflict.info { border-left: 3px solid #5a8fd0; }

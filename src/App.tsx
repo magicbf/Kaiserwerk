@@ -10,6 +10,7 @@ import { DiplomacyModule } from "./modules/DiplomacyModule";
 import { GuiModule } from "./modules/GuiModule";
 import { ScriptedModule } from "./modules/ScriptedModule";
 import { RulesModule } from "./modules/RulesModule";
+import { ConflictsModule } from "./modules/ConflictsModule";
 import { NewCountryModule } from "./modules/NewCountryModule";
 import { LocalisationModule } from "./modules/LocalisationModule";
 import { FocusModule } from "./modules/FocusModule";
@@ -91,6 +92,8 @@ function Current() {
       return <TechModule />;
     case "wiz-tech":
       return <TechModule startNew />;
+    case "conflicts":
+      return <ConflictsModule />;
     case "validator":
       return <ValidatorModule />;
     case "loc":

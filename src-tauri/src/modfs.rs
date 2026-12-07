@@ -171,6 +171,34 @@ pub fn read_files(game: &Path, mod_path: &str, prefix: &str) -> Result<Vec<ModFi
     Ok(out)
 }
 
+/// Read another mod of the playset (Documents or the Steam Workshop), read only: text files with their text,
+/// every other file by name alone. Nothing is ever written there.
+pub fn read_other_mod(mod_path: &str) -> Result<Vec<ModFile>, String> {
+    let dir = PathBuf::from(mod_path);
+    if !dir.is_dir() || !dir.join("descriptor.mod").is_file() {
+        return Err("That folder is not a mod".into());
+    }
+    let mut out = Vec::new();
+    let mut stack = vec![dir.clone()];
+    while let Some(d) = stack.pop() {
+        let Ok(rd) = fs::read_dir(&d) else { continue };
+        for e in rd.flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                stack.push(p);
+                continue;
+            }
+            let ext = p.extension().map(|x| x.to_string_lossy().to_lowercase()).unwrap_or_default();
+            let text = ["txt", "yml", "csv", "gui", "gfx", "asset", "sfx", "lua"].contains(&ext.as_str());
+            let rel = p.strip_prefix(&dir).unwrap_or(&p).to_string_lossy().replace('\\', "/");
+            let content = if text { fs::read(&p).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default() } else { String::new() };
+            out.push(ModFile { path: rel, content, base64: false });
+        }
+    }
+    out.sort_by(|a, b| a.path.cmp(&b.path));
+    Ok(out)
+}
+
 pub fn write_files(game: &Path, mod_path: &str, files: &[ModFile], deletes: &[String]) -> Result<usize, String> {
     let dir = mod_dir(mod_path, game)?;
     // Check every path first so nothing is written if one is bad.

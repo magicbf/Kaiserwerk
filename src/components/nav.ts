@@ -33,6 +33,7 @@ import {
   Palette,
   Wand,
   SlidersHorizontal,
+  GitCompare,
 } from "lucide-react";
 import type { ModuleId } from "../lib/store";
 
@@ -110,6 +111,7 @@ export const NAV: NavGroup[] = [
     title: "Tools",
     items: [
       { id: "validator", label: "Validator", icon: ShieldCheck, ready: true },
+      { id: "conflicts", label: "Mod conflicts", icon: GitCompare, ready: true },
       { id: "script", label: "Script view", icon: SquareTerminal },
       { id: "settings", label: "Settings & updates", icon: Settings, ready: true },
     ],
