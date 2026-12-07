@@ -13,6 +13,7 @@ export type ModuleId =
   | "states"
   | "regions"
   | "painter"
+  | "diplomacy"
   | "startdates"
   | "countries"
   | "characters"

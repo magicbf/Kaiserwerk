@@ -6,6 +6,7 @@ import { MapModule } from "./modules/MapModule";
 import { MapPainterModule } from "./modules/MapPainterModule";
 import { IdeologiesModule } from "./modules/IdeologiesModule";
 import { StartDatesModule } from "./modules/StartDatesModule";
+import { DiplomacyModule } from "./modules/DiplomacyModule";
 import { NewCountryModule } from "./modules/NewCountryModule";
 import { LocalisationModule } from "./modules/LocalisationModule";
 import { FocusModule } from "./modules/FocusModule";
@@ -43,6 +44,8 @@ function Current() {
       return <MapModule initialMode="regions" level="province" />;
     case "startdates":
       return <StartDatesModule />;
+    case "diplomacy":
+      return <DiplomacyModule />;
     case "painter":
       return <MapPainterModule />;
     case "countries":
