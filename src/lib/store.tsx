@@ -6,6 +6,7 @@ export type ModuleId =
   | "overview"
   | "game"
   | "mod-export"
+  | "snapshots"
   | "wiz-country"
   | "wiz-tech"
   | "wiz-focus"

@@ -34,6 +34,7 @@ import {
   Wand,
   SlidersHorizontal,
   GitCompare,
+  Camera,
 } from "lucide-react";
 import type { ModuleId } from "../lib/store";
 
@@ -57,6 +58,7 @@ export const NAV: NavGroup[] = [
     items: [
       { id: "overview", label: "Overview", icon: FolderOpen, ready: true },
       { id: "game", label: "Game & DLCs", icon: HardDrive, ready: true },
+      { id: "snapshots", label: "Snapshots", icon: Camera, ready: true },
       { id: "mod-export", label: "Mod & export", icon: Download, ready: true },
     ],
   },

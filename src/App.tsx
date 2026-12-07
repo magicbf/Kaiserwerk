@@ -12,6 +12,7 @@ import { ScriptedModule } from "./modules/ScriptedModule";
 import { RulesModule } from "./modules/RulesModule";
 import { ConflictsModule } from "./modules/ConflictsModule";
 import { CountryExtrasModule } from "./modules/CountryExtrasModule";
+import { SnapshotsModule } from "./modules/SnapshotsModule";
 import { NewCountryModule } from "./modules/NewCountryModule";
 import { LocalisationModule } from "./modules/LocalisationModule";
 import { FocusModule } from "./modules/FocusModule";
@@ -37,6 +38,8 @@ function Current() {
   switch (module) {
     case "overview":
       return <OverviewModule />;
+    case "snapshots":
+      return <SnapshotsModule />;
     case "mod-export":
       return <ModModule />;
     case "game":
