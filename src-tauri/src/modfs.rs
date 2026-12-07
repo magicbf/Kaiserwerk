@@ -157,8 +157,8 @@ pub fn read_files(game: &Path, mod_path: &str, prefix: &str) -> Result<Vec<ModFi
                 continue;
             }
             let ext = p.extension().map(|x| x.to_string_lossy().to_lowercase()).unwrap_or_default();
-            let binary = ["tga", "dds", "png", "ogg", "mesh"].contains(&ext.as_str());
-            if !binary && !["txt", "yml", "mod", "csv", "gui", "gfx", "asset"].contains(&ext.as_str()) {
+            let binary = ["tga", "dds", "png", "ogg", "mesh", "bmp", "wav"].contains(&ext.as_str());
+            if !binary && !["txt", "yml", "mod", "csv", "gui", "gfx", "asset", "json", "sfx"].contains(&ext.as_str()) {
                 continue;
             }
             let bytes = fs::read(&p).map_err(|e| format!("{}: {e}", p.display()))?;

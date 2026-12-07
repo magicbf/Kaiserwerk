@@ -74,8 +74,8 @@ export function createMod(game: string, name: string, tags: string[]) {
   return { path: dir, descriptor: outer };
 }
 
-const TEXT_EXT = new Set([".txt", ".yml", ".mod", ".csv", ".gui", ".gfx", ".asset"]);
-const BIN_EXT = new Set([".tga", ".dds", ".png", ".ogg", ".mesh"]);
+const TEXT_EXT = new Set([".txt", ".yml", ".mod", ".csv", ".gui", ".gfx", ".asset", ".json", ".sfx"]);
+const BIN_EXT = new Set([".tga", ".dds", ".png", ".ogg", ".mesh", ".bmp", ".wav"]);
 
 export function readFiles(game: string, modPath: string, prefix: string): ModFile[] {
   const dir = modDir(modPath, game);

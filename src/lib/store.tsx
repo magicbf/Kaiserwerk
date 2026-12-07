@@ -12,6 +12,7 @@ export type ModuleId =
   | "map"
   | "states"
   | "regions"
+  | "painter"
   | "countries"
   | "characters"
   | "focus"

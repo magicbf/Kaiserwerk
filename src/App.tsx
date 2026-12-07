@@ -3,6 +3,7 @@ import { Shell } from "./components/Shell";
 import { useApp } from "./lib/store";
 import { GameModule } from "./modules/GameModule";
 import { MapModule } from "./modules/MapModule";
+import { MapPainterModule } from "./modules/MapPainterModule";
 import { NewCountryModule } from "./modules/NewCountryModule";
 import { LocalisationModule } from "./modules/LocalisationModule";
 import { FocusModule } from "./modules/FocusModule";
@@ -38,6 +39,8 @@ function Current() {
       return <MapModule initialMode="states" level="state" />;
     case "regions":
       return <MapModule initialMode="regions" level="province" />;
+    case "painter":
+      return <MapPainterModule />;
     case "countries":
       return <MapModule initialMode="political" level="country" />;
     case "wiz-country":

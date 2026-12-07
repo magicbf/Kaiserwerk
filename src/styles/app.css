@@ -1811,3 +1811,11 @@ textarea.input.script {
 .miotrait { border: 1px solid #4b5a78; background: rgba(120,140,190,.16); color: inherit; word-break: break-word; }
 .miotrait.special { border-color: var(--accent, #d4a64a); }
 .miotrait.on { background: rgba(212,166,74,.28); }
+
+/* Map painter */
+.painter-tools { flex-wrap: wrap; max-width: 640px; }
+.painter-panel { overflow-y: auto; }
+.terrainchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.paintlist { max-height: 180px; overflow-y: auto; display: grid; gap: 4px; font-size: 12px; }
+.painter-panel .warn { color: var(--kw-gold, #c9a24a); }
+.painter-panel .bad { color: #e0707a; }
