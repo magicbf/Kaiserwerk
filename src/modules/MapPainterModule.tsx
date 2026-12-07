@@ -1,6 +1,6 @@
 // Map painter: paint terrain and province types, reshape provinces with a brush, draw rivers,
 // railways, supply hubs, sea/land crossings and move provinces between states. Everything is saved into the mod.
-import { Check, Eraser, Hammer, MousePointer2, Paintbrush, Plus, Route, Spline, Train, Trash2, Undo2, Waves, Warehouse, Waypoints, Minus, Layers } from "lucide-react";
+import { Building2, Check, Eraser, Gem, Star, Hammer, MousePointer2, Paintbrush, Plus, Route, Spline, Train, Trash2, Undo2, Waves, Warehouse, Waypoints, Minus, Layers } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toBase64 } from "../../shared/flag";
 import {
@@ -11,13 +11,14 @@ import {
 import type { MapMeta, Province } from "../../shared/types";
 import { api } from "../lib/api";
 import { useProject } from "../lib/project";
-import { useStateOps } from "../lib/stateOps";
+import * as se from "../../shared/stateEdit";
+import { RESOURCES, STATE_BUILDINGS, useStateOps } from "../lib/stateOps";
 import { useApp, type MapData } from "../lib/store";
 import { useWorld } from "../lib/world";
 import { buildColors, buildInfo, derive, provinceGeometry, TERRAIN_COLORS, type MapMode } from "../map/modes";
 import { MapRenderer } from "../map/renderer";
 
-type Tool = "inspect" | "terrain" | "kind" | "shape" | "river" | "rail" | "supply" | "cross" | "state";
+type Tool = "inspect" | "terrain" | "kind" | "shape" | "river" | "rail" | "supply" | "cross" | "state" | "resource" | "building" | "vp";
 const TOOLS: { id: Tool; label: string; icon: typeof Paintbrush; hint: string }[] = [
   { id: "inspect", label: "Look", icon: MousePointer2, hint: "Click a province to see it" },
   { id: "terrain", label: "Terrain", icon: Paintbrush, hint: "Drag over provinces to give them the chosen terrain" },
@@ -27,6 +28,9 @@ const TOOLS: { id: Tool; label: string; icon: typeof Paintbrush; hint: string }[
   { id: "rail", label: "Railways", icon: Train, hint: "Click provinces in order, then press Finish" },
   { id: "supply", label: "Supply hubs", icon: Warehouse, hint: "Click a province to add or remove a supply hub" },
   { id: "cross", label: "Crossings", icon: Waypoints, hint: "Click two provinces to link them (straits, canals)" },
+  { id: "resource", label: "Resources", icon: Gem, hint: "Click a state to set how much of the chosen resource it has" },
+  { id: "building", label: "Buildings", icon: Building2, hint: "Click a state to set the level of the chosen building" },
+  { id: "vp", label: "Victory points", icon: Star, hint: "Click a province to give it victory points" },
   { id: "state", label: "State borders", icon: Layers, hint: "Pick a state, then drag over provinces to move them into it" },
 ];
 const KINDS = ["land", "sea", "lake"] as const;
@@ -122,6 +126,11 @@ function Painter({ data, meta }: { data: MapData; meta: MapMeta }) {
   const [crossKind, setCrossKind] = useState<"sea" | "land">("sea");
   const [stateTarget, setStateTarget] = useState(0);
   const [railErase, setRailErase] = useState(false);
+  const [resource, setResource] = useState(RESOURCES[0]);
+  const [amount, setAmount] = useState(12);
+  const [building, setBuilding] = useState(STATE_BUILDINGS[0]);
+  const [level, setLevel2] = useState(3);
+  const [vpValue, setVpValue] = useState(5);
   const [chain, setChain] = useState<number[]>([]);
   const [riverPts, setRiverPts] = useState<[number, number][]>([]);
   const [crossA, setCrossA] = useState(0);
@@ -327,6 +336,14 @@ function Painter({ data, meta }: { data: MapData; meta: MapMeta }) {
       }
       return setChain((c) => (c[c.length - 1] === id ? c : [...c, id]));
     }
+    if (tool === "resource" || tool === "building" || tool === "vp") {
+      const st = d.stateById.get(provById.get(id)?.state ?? 0);
+      if (!st) return setNote("Click a land province that belongs to a state.");
+      if (tool === "resource") void ops.edit(st, `${resource} ${amount} in ${st.name}`, (t) => se.setResource(t, resource, amount));
+      else if (tool === "building") void ops.edit(st, `${building} ${level} in ${st.name}`, (t) => se.setBuilding(t, building, level));
+      else void ops.setVictoryPoints(st, id, vpValue);
+      return setNote(tool === "resource" ? `${st.name}: ${resource} ${amount}` : tool === "building" ? `${st.name}: ${building} level ${level}` : `Province ${id}: ${vpValue} victory points`);
+    }
     if (tool === "supply") {
       const has = supply.find((s) => s.province === id);
       const next: SupplyNode[] = has ? supply.filter((s) => s.province !== id) : [...supply, { level: supplyLevel, province: id }];
@@ -405,7 +422,7 @@ function Painter({ data, meta }: { data: MapData; meta: MapMeta }) {
         <canvas ref={canvasRef} className={tool === "shape" || tool === "terrain" ? "painting" : ""} onContextMenu={(e) => e.preventDefault()} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={() => setHover(null)} />
         <canvas ref={overlayRef} style={{ pointerEvents: "none" }} />
         <div className="floating modebar" role="tablist">
-          {(["terrain", "provinces", "states", "political"] as MapMode[]).map((m) => (
+          {(["terrain", "provinces", "states", "political", "resources"] as MapMode[]).map((m) => (
             <button key={m} className={mode === m ? "on" : ""} onClick={() => setMode(m)}>{m[0].toUpperCase() + m.slice(1)}</button>
           ))}
         </div>
@@ -520,6 +537,28 @@ function Painter({ data, meta }: { data: MapData; meta: MapMeta }) {
               <div key={i} className="row between"><span className="mono">{a.from} ↔ {a.to} ({a.type})</span>
                 <button className="iconbtn" onClick={() => apply("Remove crossing", { [ADJACENCIES_FILE]: writeAdjacencies(adj.filter((x) => x !== a)) })}><Trash2 size={13} /></button></div>
             ))}</div>
+          </section>
+        )}
+        {tool === "resource" && (
+          <section>
+            <div className="pillrow">{RESOURCES.map((r) => <button key={r} className={`pill selectable ${resource === r ? "on" : ""}`} onClick={() => { setResource(r); setMode("resources"); }}>{r}</button>)}</div>
+            <div className="eyebrow">Amount: {amount}</div>
+            <input type="range" min={0} max={200} value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
+            <p className="muted" style={{ fontSize: 12 }}>0 removes it. The map switches to the resources view so you can see the result.</p>
+          </section>
+        )}
+        {tool === "building" && (
+          <section>
+            <select className="input" value={building} onChange={(e) => setBuilding(e.target.value)}>{STATE_BUILDINGS.map((b) => <option key={b} value={b}>{b.replace(/_/g, " ")}</option>)}</select>
+            <div className="eyebrow">Level: {level}</div>
+            <input type="range" min={0} max={10} value={level} onChange={(e) => setLevel2(Number(e.target.value))} />
+          </section>
+        )}
+        {tool === "vp" && (
+          <section>
+            <div className="eyebrow">Victory points: {vpValue}</div>
+            <input type="range" min={0} max={50} value={vpValue} onChange={(e) => setVpValue(Number(e.target.value))} />
+            <p className="muted" style={{ fontSize: 12 }}>0 removes them from the province.</p>
           </section>
         )}
         {tool === "state" && (
