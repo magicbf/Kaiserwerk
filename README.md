@@ -52,6 +52,13 @@ Build countries, states, focus trees and technology with visual editors instead 
 | ✅ | **Diplomacy and AI** | Factions, guarantees, treaties, puppets, wars already running and AI strategies on the start date, written into each country's history. Not yet verified inside HOI4. |
 | ✅ | **Menus and sounds** | Replace any picture of the game's interface, add loading screens, change button sounds and set the main menu music. Not yet verified inside HOI4. |
 | ✅ | **Ideologies** | New ideologies and sub-ideologies with colour, name and icon. Events, focuses and decisions list them in their menus. Not yet verified inside HOI4. |
+| ✅ | **Scripted effects & triggers** | Build your own reusable effects and triggers with clicks and use them in every script builder. Not yet verified inside HOI4. |
+| ✅ | **Game rules** | Change the game's own numbers (defines) with search, +10%, -10%, ×2 and Reset. Not yet verified inside HOI4. |
+| ✅ | **Mod conflict check** | Compare your mod with other installed or Workshop mods, read only. Not yet verified inside HOI4. |
+| ✅ | **Names & flags** | Cosmetic country names and flags per ideology. Not yet verified inside HOI4. |
+| ✅ | **Map resources, buildings, victory points** | Painted in the map painter. Not yet verified inside HOI4. |
+| ✅ | **Snapshots & compare** | Save the mod at any time, see what changed, restore single files. |
+| ✅ | **Custom windows** | Drag-and-drop mock-up of your own windows with buttons that run effects. Not yet verified inside HOI4. |
 | ✅ | **Events by date** | Events can fire on a chosen date or for a chosen country, with a live preview of the pop-up. |
 
 ## Screenshots

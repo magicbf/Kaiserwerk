@@ -4,6 +4,7 @@ import { IDEOLOGY_FILE, parseIdeologies } from "./ideologies.ts";
 import { PAINT_FILE, parsePaint } from "./mapfiles.ts";
 import { BOOKMARKS_FILE, parseBookmarks } from "./startdate.ts";
 import { checkScripted, parseScripted, SCRIPTED_FILE } from "./scripted.ts";
+import { checkWindows, parseWindows, WINDOWS_FILE } from "./windows.ts";
 import type { Issue } from "./validate.ts";
 
 export function checkExtras(files: Map<string, string>, vanillaGroups: string[] = []): Issue[] {
@@ -29,5 +30,6 @@ export function checkExtras(files: Map<string, string>, vanillaGroups: string[] 
     if (vanillaGroups.includes(g.id)) out.push({ level: "error", file: IDEOLOGY_FILE, message: `Ideology ${g.id} has the same id as one of the game's.` });
   }
   for (const c of checkScripted(parseScripted(files.get(SCRIPTED_FILE) ?? null))) out.push({ level: c.level, file: SCRIPTED_FILE, message: `${c.id}: ${c.message}` });
+  for (const m of checkWindows(parseWindows(files.get(WINDOWS_FILE) ?? null))) out.push({ level: "warning", file: WINDOWS_FILE, message: m });
   return out;
 }

@@ -1859,3 +1859,14 @@ textarea.input.script {
 .diffbox { max-height: 320px; overflow: auto; background: #09111f; border: 1px solid var(--kw-line-strong); border-radius: 6px; padding: 8px; font-size: 11px; margin: 4px 0 8px; }
 .dplus { background: #2f6b3a33; color: #9fe0aa; }
 .dminus { background: #8a2b3a33; color: #f0a0aa; }
+
+/* Custom windows mock-up */
+.winscreen { position: relative; background: linear-gradient(#18273f, #0b1322); border: 1px solid var(--kw-line-strong); overflow: hidden; touch-action: none; }
+.winscreen-top { position: absolute; inset: 0 0 auto 0; height: 20px; background: #0006; font-size: 10px; text-align: center; color: #8aa; }
+.winpanel { position: absolute; border: 1px solid #c9a24a; cursor: move; box-sizing: border-box; }
+.wintitle { position: absolute; left: 7px; top: 5px; font-size: 10px; color: #f0d890; }
+.winel { position: absolute; box-sizing: border-box; font-size: 9px; display: flex; align-items: center; justify-content: center; cursor: move; overflow: hidden; color: #e8e8e8; }
+.winel.button { background: #1b2a4a; border: 1px solid #c9a24a; }
+.winel.image { background: #ffffff18; border: 1px dashed #aab; }
+.winel.text { justify-content: flex-start; border: 1px dashed transparent; }
+.winel.on { outline: 2px solid #5ab0ff; }

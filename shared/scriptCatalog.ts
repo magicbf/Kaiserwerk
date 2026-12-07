@@ -92,7 +92,6 @@ export const CATALOG: CatalogEntry[] = [
   E("add_timed_idea", "Add national spirit for a time", "Politics", { fields: [{ key: "idea", label: "Spirit", type: "idea" }, { key: "days", label: "Days", type: "int", default: "180" }] }),
   E("add_country_leader_trait", "Give the leader a trait", "Politics", { value: "trait" }),
   E("recruit_character", "Recruit a character", "Politics", { value: "character" }),
-  E("set_cosmetic_tag", "Rename country (cosmetic tag)", "Politics", { value: "text" }),
   E("set_party_name", "Rename a party", "Politics", { fields: [{ key: "ideology", label: "Ideology", type: "ideology" }, { key: "long_name", label: "Full name", type: "loc" }, { key: "name", label: "Short name", type: "loc" }] }),
   E("add_command_power", "Add command power", "Military", { value: "number", default: "25" }),
   // ---- effects: military

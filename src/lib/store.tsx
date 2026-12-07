@@ -33,6 +33,7 @@ export type ModuleId =
   | "mio"
   | "models"
   | "gui"
+  | "windows"
   | "radio"
   | "loc"
   | "validator"

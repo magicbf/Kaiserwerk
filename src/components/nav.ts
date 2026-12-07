@@ -35,6 +35,7 @@ import {
   SlidersHorizontal,
   GitCompare,
   Camera,
+  AppWindow,
 } from "lucide-react";
 import type { ModuleId } from "../lib/store";
 
@@ -104,6 +105,7 @@ export const NAV: NavGroup[] = [
       { id: "equipment", label: "Equipment", icon: Cog, ready: true },
       { id: "doctrines", label: "Doctrines", icon: Compass, ready: true },
       { id: "mio", label: "Industrial organisations", icon: Factory, ready: true },
+      { id: "windows", label: "Custom windows", icon: AppWindow, ready: true },
       { id: "gui", label: "Menus & sounds", icon: Palette, ready: true },
       { id: "models", label: "3D models", icon: Box, ready: true },
       { id: "radio", label: "Music & radio", icon: Music, ready: true },
