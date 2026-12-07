@@ -11,6 +11,7 @@ export type FieldType =
   | "state"
   | "ideology"
   | "ideology_type"
+  | "cosmetic"
   | "idea"
   | "building"
   | "focus"
@@ -80,6 +81,8 @@ export const CATALOG: CatalogEntry[] = [
   E("add_war_support", "Add war support", "Politics", { value: "percent", default: "0.05", help: "0.05 is +5%" }),
   E("add_popularity", "Add party popularity", "Politics", { fields: [{ key: "ideology", label: "Ideology", type: "ideology" }, { key: "popularity", label: "Amount", type: "percent", default: "0.1" }] }),
   E("set_politics", "Change government", "Politics", { fields: [{ key: "ruling_party", label: "Ruling party", type: "ideology" }, { key: "elections_allowed", label: "Elections", type: "bool", optional: true }] }),
+  E("set_cosmetic_tag", "Change the country's name and flag", "Politics", { value: "cosmetic", help: "Uses a cosmetic tag from Names & flags" }),
+  E("drop_cosmetic_tag", "Go back to the normal name and flag", "Politics", { value: "bool", default: "yes" }),
   E("add_ideology", "Add a sub-ideology", "Politics", { value: "ideology_type", help: "Switches on a sub-ideology of the current government group" }),
   E("remove_ideology", "Remove a sub-ideology", "Politics", { value: "ideology_type" }),
   E("start_civil_war", "Start a civil war", "Politics", { fields: [{ key: "ideology", label: "Rebel ideology", type: "ideology" }, { key: "size", label: "Rebel share", type: "percent", default: "0.5" }] }),

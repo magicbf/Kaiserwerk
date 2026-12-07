@@ -17,6 +17,7 @@ export type ModuleId =
   | "startdates"
   | "countries"
   | "characters"
+  | "extras"
   | "focus"
   | "tech"
   | "ideas"

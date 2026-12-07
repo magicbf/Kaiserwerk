@@ -84,6 +84,7 @@ export const NAV: NavGroup[] = [
     title: "Countries",
     items: [
       { id: "countries", label: "Countries", icon: Flag, ready: true },
+      { id: "extras", label: "Names & flags", icon: Flag, ready: true },
       { id: "characters", label: "Characters & leaders", icon: UserRoundPlus, ready: true },
     ],
   },

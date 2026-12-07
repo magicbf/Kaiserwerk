@@ -11,6 +11,7 @@ import { GuiModule } from "./modules/GuiModule";
 import { ScriptedModule } from "./modules/ScriptedModule";
 import { RulesModule } from "./modules/RulesModule";
 import { ConflictsModule } from "./modules/ConflictsModule";
+import { CountryExtrasModule } from "./modules/CountryExtrasModule";
 import { NewCountryModule } from "./modules/NewCountryModule";
 import { LocalisationModule } from "./modules/LocalisationModule";
 import { FocusModule } from "./modules/FocusModule";
@@ -62,6 +63,8 @@ function Current() {
       return <FocusModule />;
     case "wiz-focus":
       return <FocusModule startNew />;
+    case "extras":
+      return <CountryExtrasModule />;
     case "characters":
       return <CharactersModule />;
     case "ideas":

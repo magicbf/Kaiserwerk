@@ -32,3 +32,13 @@ export function getManaged(src: string, section: string): string {
   const m = new RegExp(`${esc(mark(section, false))}\\r?\\n([\\s\\S]*?)\\r?\\n?[ \\t]*${esc(mark(section, true))}`).exec(src);
   return m ? m[1].split(/\r?\n/).map((l) => l.trim()).join("\n") : "";
 }
+
+/** Same idea at the top level of a file: lines between markers at the end, the rest of the file untouched. */
+export function setManagedRoot(src: string, section: string, body: string): string {
+  const re = new RegExp(`\\r?\\n?${esc(mark(section, false))}[\\s\\S]*?${esc(mark(section, true))}[ \\t]*\\r?\\n?`);
+  const stripped = src.replace(re, "\n").replace(/\s+$/, "");
+  const nl = src.includes("\r\n") ? "\r\n" : "\n";
+  const lines = body.split(/\r?\n/).filter((l) => l.trim());
+  if (!lines.length) return stripped ? stripped + nl : "";
+  return `${stripped}${stripped ? nl + nl : ""}${mark(section, false)}${nl}${lines.join(nl)}${nl}${mark(section, true)}${nl}`;
+}
