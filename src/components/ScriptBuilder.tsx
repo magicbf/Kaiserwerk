@@ -7,6 +7,7 @@ import {
   CATALOG,
   SCOPES,
   defaultFor,
+  explainEntry,
   findEntry,
   findScope,
   isStateScope,
@@ -19,6 +20,11 @@ import {
 } from "../../shared/scriptCatalog";
 import { hasComments, parseScript, printScript, type ScriptNode } from "../../shared/scriptTree";
 import { RESOURCES, STATE_BUILDINGS } from "../lib/stateOps";
+import { parseExtras, EXTRAS_FILE } from "../../shared/countryExtras";
+import { catalogEntries, parseScripted, SCRIPTED_FILE } from "../../shared/scripted";
+import { setExtraEntries } from "../../shared/scriptCatalog";
+import { useProject } from "../lib/project";
+import { useIdeologies } from "../lib/ideologies";
 import { useWorld } from "../lib/world";
 
 /** Extra suggestions a screen can pass in (focus ids, tech ids, ideas ...). */
@@ -80,6 +86,11 @@ function ValueInput({ type, value, onChange, readOnly, list }: { type: FieldType
 
 export function ScriptBuilder({ value, onCommit, kind, readOnly, suggestions, placeholder }: { value: string; onCommit: (v: string) => void; kind: Kind; readOnly?: boolean; suggestions?: Suggestions; placeholder?: string }) {
   const world = useWorld();
+  const ideo = useIdeologies();
+  const proj = useProject();
+  const extrasText = proj.current(EXTRAS_FILE);
+  const scriptedText = proj.current(SCRIPTED_FILE);
+  useMemo(() => setExtraEntries(catalogEntries(parseScripted(scriptedText))), [scriptedText]);
   const commented = hasComments(value);
   const [asText, setAsText] = useState(false);
   const [text, setText] = useState(value);
@@ -87,13 +98,13 @@ export function ScriptBuilder({ value, onCommit, kind, readOnly, suggestions, pl
   const nodes = useMemo(() => parseScript(value), [value]);
   const uid = useMemo(() => `sb${Math.random().toString(36).slice(2, 8)}`, []);
   const lists = useMemo(() => {
-    const out: Partial<Record<FieldType, string[]>> = { ...LISTS, ...suggestions };
+    const out: Partial<Record<FieldType, string[]>> = { ...LISTS, ideology: ideo.groupIds, ideology_type: ideo.typeIds, cosmetic: parseExtras(extrasText).cosmetic.map((c) => c.id), ...suggestions };
     if (world) {
       out.tag = world.countries.map((c) => c.tag);
       out.state = world.states.map((s) => String(s.id));
     }
     return out;
-  }, [world, suggestions]);
+  }, [world, suggestions, ideo, extrasText]);
   const listFor = (t: FieldType) => (lists[t]?.length ? `${uid}-${t}` : undefined);
 
   const emit = (next: ScriptNode[]) => onCommit(printScript(next));
@@ -191,7 +202,7 @@ export function ScriptBuilder({ value, onCommit, kind, readOnly, suggestions, pl
         if (entry) {
           return (
             <div className="sb-row" key={i}>
-              <span className="sb-label">{entry.label}</span>
+              <span className="sb-label" title={`${explainEntry(entry)}\n(${entry.key})`}>{entry.label}</span>
               {entry.fields ? (
                 <div className="sb-fields">
                   {entry.fields.map((f) => renderField(n, path, f))}
@@ -256,6 +267,7 @@ export function ScriptBuilder({ value, onCommit, kind, readOnly, suggestions, pl
 function AddMenu({ kind, scope, onAdd, scopes, limit, onLimit }: { kind: Kind; scope: "country" | "state"; onAdd: (e: CatalogEntry | { scope: string }) => void; scopes?: boolean; limit?: boolean; onLimit?: () => void }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
+  const [hot, setHot] = useState<CatalogEntry | null>(null);
   const items = CATALOG.filter((c) => c.kind === kind && (c.scope === scope || c.scope === "any") && (!q || c.label.toLowerCase().includes(q.toLowerCase()) || c.key.includes(q.toLowerCase())));
   const stateItems = scope === "country" ? CATALOG.filter((c) => c.kind === kind && c.scope === "state" && (!q || c.label.toLowerCase().includes(q.toLowerCase()))) : [];
   const groups = [...new Set(items.map((c) => c.group))];
@@ -283,7 +295,7 @@ function AddMenu({ kind, scope, onAdd, scopes, limit, onLimit }: { kind: Kind; s
           <div key={g}>
             <div className="eyebrow">{g}</div>
             {items.filter((c) => c.group === g).map((c) => (
-              <button key={c.key} className="sb-item" title={c.help ?? c.key} onClick={() => pick(() => onAdd(c))}>{c.label}</button>
+              <button key={c.key} className="sb-item" title={c.help ?? c.key} onMouseEnter={() => setHot(c)} onFocus={() => setHot(c)} onClick={() => pick(() => onAdd(c))}>{c.label}</button>
             ))}
           </div>
         ))}
@@ -291,7 +303,7 @@ function AddMenu({ kind, scope, onAdd, scopes, limit, onLimit }: { kind: Kind; s
           <div>
             <div className="eyebrow">In a state (adds a state block)</div>
             {stateItems.map((c) => (
-              <button key={c.key} className="sb-item" onClick={() => pick(() => onAdd(c))}>{c.label}</button>
+              <button key={c.key} className="sb-item" onMouseEnter={() => setHot(c)} onFocus={() => setHot(c)} onClick={() => pick(() => onAdd(c))}>{c.label}</button>
             ))}
           </div>
         )}
@@ -302,6 +314,12 @@ function AddMenu({ kind, scope, onAdd, scopes, limit, onLimit }: { kind: Kind; s
               <button key={s.key} className="sb-item" title={s.help} onClick={() => pick(() => onAdd({ scope: s.key }))}>{s.label}</button>
             ))}
             {kind === "effect" && <button className="sb-item" onClick={() => pick(() => onAdd({ scope: "GER" }))}>Do this as another country…</button>}
+          </div>
+        )}
+        {hot && (
+          <div className="sb-help">
+            <div>{explainEntry(hot)}</div>
+            <pre className="mono">{printScript([newNode(hot) as ScriptNode])}</pre>
           </div>
         )}
         {!items.length && !stateItems.length && !scopeItems.length && <div className="muted" style={{ padding: 8 }}>Nothing matches. Use “Edit as text” for anything not in the list.</div>}

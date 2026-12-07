@@ -200,6 +200,26 @@ export class MapRenderer {
     return t;
   }
 
+  /** Re-upload a rectangle of the id raster after painting. */
+  patchIds(ids: Uint16Array, x0: number, y0: number, w: number, h: number) {
+    const gl = this.gl;
+    x0 = Math.max(0, x0);
+    y0 = Math.max(0, y0);
+    w = Math.min(this.mapW - x0, w);
+    h = Math.min(this.mapH - y0, h);
+    if (w <= 0 || h <= 0) return;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.idTex);
+    gl.pixelStorei(gl.UNPACK_ROW_LENGTH, this.mapW);
+    gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, x0);
+    gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y0);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, w, h, gl.RED_INTEGER, gl.UNSIGNED_SHORT, ids);
+    gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);
+    gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0);
+    gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
+    this.requestDraw();
+  }
+
   /** rgba per province id, length lutSize * 4 */
   setColors(data: Uint8Array) {
     const gl = this.gl;

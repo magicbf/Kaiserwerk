@@ -1811,3 +1811,62 @@ textarea.input.script {
 .miotrait { border: 1px solid #4b5a78; background: rgba(120,140,190,.16); color: inherit; word-break: break-word; }
 .miotrait.special { border-color: var(--accent, #d4a64a); }
 .miotrait.on { background: rgba(212,166,74,.28); }
+
+/* Map painter */
+.painter-tools { flex-wrap: wrap; max-width: 640px; }
+.painter-panel { overflow-y: auto; }
+.terrainchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.paintlist { max-height: 180px; overflow-y: auto; display: grid; gap: 4px; font-size: 12px; }
+.painter-panel .warn { color: var(--kw-gold, #c9a24a); }
+.painter-panel .bad { color: #e0707a; }
+
+.ideobanner { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--kw-line-strong); margin-bottom: 12px; }
+
+/* Start date preview */
+.bmcard { display: flex; gap: 14px; align-items: stretch; padding: 10px; border: 1px solid var(--kw-line-strong); border-radius: 10px; margin-bottom: 12px; background: linear-gradient(120deg, #111e36, #0c1729); }
+.bmpic { width: 220px; height: 124px; flex: none; border-radius: 6px; background: #09111f; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--kw-line-strong); }
+.bmpic img { width: 100%; height: 100%; object-fit: cover; }
+.bmtext { flex: 1; display: grid; align-content: center; gap: 4px; }
+.bmdate { color: var(--kw-gold, #c9a24a); font-family: var(--kw-display, serif); letter-spacing: .12em; font-size: 13px; }
+
+.loadgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 10px; }
+.loadthumb { height: 110px; display: grid; place-items: center; background: #09111f; border-radius: 6px; margin-bottom: 8px; }
+
+/* Event preview */
+.eventpreview { width: 380px; max-width: 100%; margin: 6px 0 14px; border: 2px solid #5b4a22; border-radius: 4px; background: linear-gradient(#1b2740, #0e1626); padding: 8px; display: grid; gap: 6px; box-shadow: 0 6px 24px #0008; }
+.evp-pic { height: 146px; background: #09111f; display: grid; place-items: center; overflow: hidden; border: 1px solid #3a4b6b; }
+.evp-pic img { width: 100%; height: 100%; object-fit: cover; }
+.evp-title { text-align: center; font-family: var(--kw-display, serif); color: #f0d890; letter-spacing: .06em; font-size: 16px; }
+.evp-text { font-size: 12px; color: #cdd7e8; white-space: pre-wrap; min-height: 40px; }
+.evp-btn { text-align: center; padding: 5px; border: 1px solid #6f5d2c; background: #1f2d4a; color: #f0e2b0; font-size: 12px; }
+
+/* Game rules */
+.ruleslist { display: grid; gap: 4px; }
+.rulerow { display: flex; justify-content: space-between; gap: 16px; padding: 8px 10px; border-radius: 6px; border: 1px solid transparent; }
+.rulerow:hover { background: #ffffff08; }
+.rulerow.changed { border-color: var(--kw-gold, #c9a24a); background: #c9a24a14; }
+.rulename { flex: 1; min-width: 0; }
+.ruleedit { display: flex; align-items: center; gap: 6px; flex: none; }
+
+/* Conflicts */
+.conflict { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin: 6px 0; border-radius: 8px; border: 1px solid var(--kw-line-strong); background: #ffffff06; }
+.conflict.error { border-left: 3px solid #e0707a; }
+.conflict.info { border-left: 3px solid #5a8fd0; }
+
+.sb-help { position: sticky; bottom: 0; margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #0c1729; border: 1px solid var(--kw-line-strong); font-size: 12px; }
+.sb-help pre { margin: 6px 0 0; color: var(--kw-gold, #c9a24a); white-space: pre-wrap; }
+
+.diffbox { max-height: 320px; overflow: auto; background: #09111f; border: 1px solid var(--kw-line-strong); border-radius: 6px; padding: 8px; font-size: 11px; margin: 4px 0 8px; }
+.dplus { background: #2f6b3a33; color: #9fe0aa; }
+.dminus { background: #8a2b3a33; color: #f0a0aa; }
+
+/* Custom windows mock-up */
+.winscreen { position: relative; background: linear-gradient(#18273f, #0b1322); border: 1px solid var(--kw-line-strong); overflow: hidden; touch-action: none; }
+.winscreen-top { position: absolute; inset: 0 0 auto 0; height: 20px; background: #0006; font-size: 10px; text-align: center; color: #8aa; }
+.winpanel { position: absolute; border: 1px solid #c9a24a; cursor: move; box-sizing: border-box; }
+.wintitle { position: absolute; left: 7px; top: 5px; font-size: 10px; color: #f0d890; }
+.winel { position: absolute; box-sizing: border-box; font-size: 9px; display: flex; align-items: center; justify-content: center; cursor: move; overflow: hidden; color: #e8e8e8; }
+.winel.button { background: #1b2a4a; border: 1px solid #c9a24a; }
+.winel.image { background: #ffffff18; border: 1px dashed #aab; }
+.winel.text { justify-content: flex-start; border: 1px dashed transparent; }
+.winel.on { outline: 2px solid #5ab0ff; }

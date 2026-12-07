@@ -37,3 +37,16 @@ jobs:
           releaseBody: See the commits since the last release for what changed.
           releaseDraft: false
           prerelease: false
+      - name: Build the portable zip and attach it to the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $v = "${{ github.ref_name }}"
+          $dir = "Kaiserwerk-$v-portable"
+          New-Item -ItemType Directory $dir | Out-Null
+          Copy-Item src-tauri/target/release/kaiserwerk.exe "$dir/Kaiserwerk.exe"
+          Copy-Item README.md, LICENSE $dir
+          "Kaiserwerk portable: unzip anywhere and run Kaiserwerk.exe. No install needed. Needs Microsoft Edge WebView2 (already part of Windows 10/11). Your mods are saved in Documents as usual." | Out-File "$dir/READ ME FIRST.txt"
+          Compress-Archive -Path $dir -DestinationPath "$dir.zip"
+          gh release upload $v "$dir.zip" --clobber

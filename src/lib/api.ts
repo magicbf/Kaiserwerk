@@ -74,6 +74,11 @@ export const api = {
     if (inTauri) return tauriInvoke("mod_read_files", { game, modPath, prefix });
     return post("mod-read-files", game, { modPath, prefix });
   },
+  /** Another mod of the playset, read only: text files with their text, others by name. */
+  async modReadOther(game: string, modPath: string): Promise<ModFile[]> {
+    if (inTauri) return tauriInvoke("mod_read_other", { modPath });
+    return post("mod-read-other", game, { modPath });
+  },
   /** Writes only inside the Documents mod folder; the core refuses anything else. */
   async modWriteFiles(game: string, modPath: string, files: ModFile[], deletes: string[] = []): Promise<number> {
     if (inTauri) return tauriInvoke("mod_write_files", { game, modPath, files, deletes });

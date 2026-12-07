@@ -74,8 +74,25 @@ export function createMod(game: string, name: string, tags: string[]) {
   return { path: dir, descriptor: outer };
 }
 
-const TEXT_EXT = new Set([".txt", ".yml", ".mod", ".csv", ".gui", ".gfx", ".asset"]);
-const BIN_EXT = new Set([".tga", ".dds", ".png", ".ogg", ".mesh"]);
+const TEXT_EXT = new Set([".txt", ".yml", ".mod", ".csv", ".gui", ".gfx", ".asset", ".json", ".sfx", ".lua"]);
+const BIN_EXT = new Set([".tga", ".dds", ".png", ".ogg", ".mesh", ".bmp", ".wav"]);
+
+/** Another mod of the playset, read only: text with its text, everything else by name. */
+export function readOtherMod(modPath: string): ModFile[] {
+  if (!fs.existsSync(path.join(modPath, "descriptor.mod"))) throw new Error("That folder is not a mod");
+  const out: ModFile[] = [];
+  const stack = [modPath];
+  const TEXT = new Set([".txt", ".yml", ".csv", ".gui", ".gfx", ".asset", ".sfx", ".lua"]);
+  while (stack.length) {
+    const d = stack.pop()!;
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) stack.push(p);
+      else out.push({ path: path.relative(modPath, p).replace(/\\/g, "/"), content: TEXT.has(path.extname(e.name).toLowerCase()) ? fs.readFileSync(p, "utf8") : "" });
+    }
+  }
+  return out.sort((a, b) => a.path.localeCompare(b.path));
+}
 
 export function readFiles(game: string, modPath: string, prefix: string): ModFile[] {
   const dir = modDir(modPath, game);

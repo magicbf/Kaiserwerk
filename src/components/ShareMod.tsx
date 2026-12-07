@@ -14,7 +14,7 @@ import { useApp } from "../lib/store";
 import { useModSummary } from "./ModSummary";
 
 const fromB64 = (b: string) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
-const SIDE = /\.kw[a-z]+\.json$/i;
+const SIDE = /\.kw[a-z]+\.json$|^kaiserwerk\//i;
 
 export function ShareMod() {
   const p = useProject();
