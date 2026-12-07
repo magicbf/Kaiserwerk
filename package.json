@@ -1,7 +1,7 @@
 {
   "name": "kaiserwerk",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Kaiserwerk: a free, open-source mod studio for Hearts of Iron IV",
   "type": "module",
   "scripts": {

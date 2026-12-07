@@ -121,3 +121,6 @@ npm test             # parser tests + a read-only smoke test against your instal
 Kaiserwerk is free software under the [GNU General Public License v3.0](LICENSE).
 
 *Hearts of Iron IV is a trademark of Paradox Interactive. Kaiserwerk is an unofficial fan tool and ships no game files.*
+
+## Portable edition
+Every release also has `Kaiserwerk-vX.Y.Z-portable.zip`: unzip anywhere and run `Kaiserwerk.exe`, no installer needed.
