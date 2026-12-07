@@ -8,6 +8,7 @@ import { IdeologiesModule } from "./modules/IdeologiesModule";
 import { StartDatesModule } from "./modules/StartDatesModule";
 import { DiplomacyModule } from "./modules/DiplomacyModule";
 import { GuiModule } from "./modules/GuiModule";
+import { ScriptedModule } from "./modules/ScriptedModule";
 import { NewCountryModule } from "./modules/NewCountryModule";
 import { LocalisationModule } from "./modules/LocalisationModule";
 import { FocusModule } from "./modules/FocusModule";
@@ -63,6 +64,8 @@ function Current() {
       return <IdeasModule />;
     case "ideologies":
       return <IdeologiesModule />;
+    case "scripted":
+      return <ScriptedModule />;
     case "events":
       return <EventsModule />;
     case "gui":

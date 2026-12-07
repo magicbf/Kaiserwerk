@@ -207,6 +207,11 @@ export const SCOPES: ScopeEntry[] = [
 export const SPECIAL_KEYS = new Set(["limit", "else_if", "tooltip"]);
 
 export const catalogFor = (kind: Kind) => CATALOG.filter((c) => c.kind === kind);
+/** The mod's own scripted effects and triggers, offered in the same menus. */
+export function setExtraEntries(list: CatalogEntry[]) {
+  for (let i = CATALOG.length - 1; i >= 0; i--) if (CATALOG[i].group === "My scripted") CATALOG.splice(i, 1);
+  CATALOG.push(...list);
+}
 export const findEntry = (kind: Kind, key: string | null) => (key ? CATALOG.find((c) => c.kind === kind && c.key === key) : undefined);
 export const findScope = (key: string | null) => (key ? SCOPES.find((s) => s.key.toLowerCase() === key.toLowerCase()) : undefined);
 export const isTagScope = (key: string | null) => !!key && /^[A-Z][A-Z0-9]{2}$/.test(key);

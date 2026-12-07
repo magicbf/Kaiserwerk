@@ -31,6 +31,7 @@ import {
   CalendarClock,
   Handshake,
   Palette,
+  Wand,
 } from "lucide-react";
 import type { ModuleId } from "../lib/store";
 
@@ -90,6 +91,7 @@ export const NAV: NavGroup[] = [
       { id: "tech", label: "Technology & research", icon: FlaskConical, ready: true },
       { id: "ideas", label: "Ideas & spirits", icon: Landmark, ready: true },
       { id: "ideologies", label: "Ideologies", icon: Scale, ready: true },
+      { id: "scripted", label: "Scripted effects", icon: Wand, ready: true },
       { id: "events", label: "Events", icon: CalendarDays, ready: true },
       { id: "decisions", label: "Decisions", icon: ScrollText, ready: true },
       { id: "units", label: "Units & divisions", icon: Swords, ready: true },

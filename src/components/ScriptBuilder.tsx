@@ -19,6 +19,9 @@ import {
 } from "../../shared/scriptCatalog";
 import { hasComments, parseScript, printScript, type ScriptNode } from "../../shared/scriptTree";
 import { RESOURCES, STATE_BUILDINGS } from "../lib/stateOps";
+import { catalogEntries, parseScripted, SCRIPTED_FILE } from "../../shared/scripted";
+import { setExtraEntries } from "../../shared/scriptCatalog";
+import { useProject } from "../lib/project";
 import { useIdeologies } from "../lib/ideologies";
 import { useWorld } from "../lib/world";
 
@@ -82,6 +85,8 @@ function ValueInput({ type, value, onChange, readOnly, list }: { type: FieldType
 export function ScriptBuilder({ value, onCommit, kind, readOnly, suggestions, placeholder }: { value: string; onCommit: (v: string) => void; kind: Kind; readOnly?: boolean; suggestions?: Suggestions; placeholder?: string }) {
   const world = useWorld();
   const ideo = useIdeologies();
+  const scriptedText = useProject().current(SCRIPTED_FILE);
+  useMemo(() => setExtraEntries(catalogEntries(parseScripted(scriptedText))), [scriptedText]);
   const commented = hasComments(value);
   const [asText, setAsText] = useState(false);
   const [text, setText] = useState(value);
