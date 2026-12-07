@@ -9,6 +9,7 @@ import { parseFolders, parseTechFile } from "../../shared/tech";
 import { parseSubUnits } from "../../shared/divisions";
 import { EQUIPMENT_FILE, parseEquipment } from "../../shared/equipment";
 import { loadGameEquipment } from "../lib/equipment";
+import { checkExtras } from "../../shared/validateExtras";
 import * as v from "../../shared/validate";
 import type { ModuleId } from "../lib/store";
 import { api } from "../lib/api";
@@ -161,6 +162,8 @@ export function ValidatorModule() {
       const needs = parseSubUnits(all.get("common/units/kaiserwerk_units.txt") ?? "").map((u) => ({ file: "common/units/kaiserwerk_units.txt", unit: u.id, keys: Object.keys(u.need) }));
       if (mineEq.length || techs.some((t) => t.equipments.length) || needs.some((n) => n.keys.length)) out.push(...v.checkEquipmentLinks(mineEq, techs, needs, await loadGameEquipment(game!)));
     }
+
+    out.push(...checkExtras(all, ["democratic", "communism", "fascism", "neutrality"]));
 
     const rank = (i: v.Issue) => (i.level === "error" ? 0 : 1);
     return out.sort((a, b) => rank(a) - rank(b) || a.file.localeCompare(b.file) || (a.line ?? 0) - (b.line ?? 0));

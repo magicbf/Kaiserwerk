@@ -11,6 +11,8 @@ import { useSprites } from "../lib/sprites";
 import { useApp } from "../lib/store";
 
 const LOC_FILE = "localisation/english/replace/kaiserwerk_events_l_english.yml";
+const isoOf = (d: string) => { const [y, m, dd] = d.split(".").map(Number); return `${String(y || 1936).padStart(4, "0")}-${String(m || 1).padStart(2, "0")}-${String(dd || 1).padStart(2, "0")}`; };
+const fromIso = (s: string) => { const [y, m, d] = s.split("-").map(Number); return `${y}.${m}.${d}`; };
 const PIC_GFX = ["interface/eventpictures.gfx", "interface/kaiserwerk_eventpictures.gfx"];
 
 export function EventsModule() {
@@ -49,7 +51,7 @@ export function EventsModule() {
     setExtra({});
     setSel(e.id);
   };
-  const startNew = () => open({ id: nextEventId(events), kind: "country_event", picture: "", triggeredOnly: true, mtthDays: 30, fireOnce: true, hidden: false, trigger: "", immediate: "", options: [""] }, true);
+  const startNew = () => open({ id: nextEventId(events), kind: "country_event", picture: "", triggeredOnly: true, mtthDays: 30, fireOnce: true, hidden: false, onDate: "", onlyFor: "", trigger: "", immediate: "", options: [""] }, true);
 
   const set = (patch: Partial<GameEvent>) => setD((c) => (c ? { ...c, ...patch } : c));
   const save = () => {
@@ -75,6 +77,7 @@ export function EventsModule() {
     setExtra((x) => ({ ...x, ...r.files }));
   };
   const sugg = { event: events.map((e) => e.id) };
+  void settings;
 
   return (
     <div className="page wide">
@@ -111,13 +114,32 @@ export function EventsModule() {
                 <span className="evpic">{pics.get(d.picture) ? <img src={pics.get(d.picture)} alt="" /> : <ImageIcon size={22} />}</span>
                 <button className="btn sm" onClick={() => setPicking(true)}>{d.picture ? "Change picture" : "Choose a picture"}</button>
               </div></div>
+              <div className="eventpreview">
+                <div className="evp-pic">{pics.get(d.picture) ? <img src={pics.get(d.picture)} alt="" /> : <ImageIcon size={26} />}</div>
+                <div className="evp-title">{title || "Event title"}</div>
+                <div className="evp-text">{desc || "The text of the event, as the player reads it."}</div>
+                {d.options.map((_, i) => <div key={i} className="evp-btn">{names[i] || "OK"}</div>)}
+              </div>
               <div className="field"><label>When it fires</label><div className="val">
-                <select className="input" style={{ width: "auto" }} value={d.triggeredOnly ? "t" : "r"} onChange={(e) => set({ triggeredOnly: e.target.value === "t" })}>
+                <select className="input" style={{ width: "auto" }} value={d.triggeredOnly ? "t" : d.onDate ? "d" : "r"} onChange={(e) => {
+                  const v = e.target.value;
+                  if (v === "t") set({ triggeredOnly: true, onDate: "" });
+                  else if (v === "d") set({ triggeredOnly: false, onDate: d.onDate || "1939.9.1", fireOnce: true });
+                  else set({ triggeredOnly: false, onDate: "" });
+                }}>
                   <option value="t">Only when something fires it (focus, decision, another event)</option>
-                  <option value="r">By itself, at random once its condition is true</option>
+                  <option value="d">On a chosen date</option>
+                  <option value="r">By itself, at random once its conditions are true</option>
                 </select>
-                {!d.triggeredOnly && <>about every <input type="number" className="input" style={{ width: 70 }} min={1} value={d.mtthDays} onChange={(e) => set({ mtthDays: Math.max(1, Number(e.target.value) || 1) })} /> days</>}
+                {!d.triggeredOnly && !d.onDate && <>about every <input type="number" className="input" style={{ width: 70 }} min={1} value={d.mtthDays} onChange={(e) => set({ mtthDays: Math.max(1, Number(e.target.value) || 1) })} /> days</>}
+                {!d.triggeredOnly && d.onDate && <input type="date" className="input" style={{ width: 160 }} value={isoOf(d.onDate)} onChange={(e) => e.target.value && set({ onDate: fromIso(e.target.value) })} />}
               </div></div>
+              {!d.triggeredOnly && (
+                <div className="field"><label>For which country</label><div className="val">
+                  <input className="input" style={{ width: 90 }} list="kw-tags" maxLength={3} placeholder="Anyone" value={d.onlyFor} onChange={(e) => set({ onlyFor: e.target.value.toUpperCase() })} />
+                  <span className="muted">leave empty to fire for every country whose conditions below are true</span>
+                </div></div>
+              )}
               <div className="field"><label>Options</label><div className="val">
                 <label className="check" style={{ margin: 0 }}><input type="checkbox" checked={d.fireOnce} onChange={(e) => set({ fireOnce: e.target.checked })} /> Only once</label>
                 <label className="check" style={{ margin: 0 }}><input type="checkbox" checked={d.hidden} onChange={(e) => set({ hidden: e.target.checked })} /> Hidden (no pop-up, effects only)</label>
@@ -146,6 +168,7 @@ export function EventsModule() {
           )}
         </div>
       </div>
+      <datalist id="kw-tags">{(map?.meta.countries ?? []).map((c) => <option key={c.tag} value={c.tag}>{c.name}</option>)}</datalist>
       {picking && <IconPicker kind={EVENT_PICTURE} current={d?.picture ?? ""} suggestName={title || "event"} onPick={onPick} onClose={() => setPicking(false)} />}
     </div>
   );

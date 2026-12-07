@@ -47,6 +47,12 @@ Build countries, states, focus trees and technology with visual editors instead 
 | ✅ | **Equipment** | Copy a rifle, tank, plane or ship line from the game, change its numbers and raw materials, add better versions, and give it to one of your unit types. |
 | ✅ | **Doctrines** | Grand doctrines (folder, tracks, a reward per finished track) and subdoctrines (a chain of rewards), copied from the game or built from scratch, with the same bonus rows as technologies. Uses the game's tracks. |
 | ✅ | **Industrial organisations** | Start from a generic or country company, lay out its trait tree by clicking cells, and give traits equipment, production and company bonuses. Needs Arms Against Tyranny. |
+| ✅ | **Map painter** | Paint terrain and land/sea per province, reshape provinces with a brush, draw rivers, lay railways, place supply hubs, add sea and land crossings and move provinces between states. Text files are written at once; brush strokes and rivers become provinces.bmp and rivers.bmp when you press Build. Not yet verified inside HOI4. |
+| ✅ | **Start dates** | Your own entries on the choose-a-date screen, with picture, text, countries, who owns each state, who leads and which divisions stand where. Not yet verified inside HOI4. |
+| ✅ | **Diplomacy and AI** | Factions, guarantees, treaties, puppets, wars already running and AI strategies on the start date, written into each country's history. Not yet verified inside HOI4. |
+| ✅ | **Menus and sounds** | Replace any picture of the game's interface, add loading screens, change button sounds and set the main menu music. Not yet verified inside HOI4. |
+| ✅ | **Ideologies** | New ideologies and sub-ideologies with colour, name and icon. Events, focuses and decisions list them in their menus. Not yet verified inside HOI4. |
+| ✅ | **Events by date** | Events can fire on a chosen date or for a chosen country, with a live preview of the pop-up. |
 
 ## Screenshots
 
