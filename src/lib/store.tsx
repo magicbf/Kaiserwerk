@@ -19,6 +19,7 @@ export type ModuleId =
   | "tech"
   | "ideas"
   | "events"
+  | "ideologies"
   | "decisions"
   | "units"
   | "equipment"

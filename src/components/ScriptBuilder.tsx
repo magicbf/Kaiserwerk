@@ -19,6 +19,7 @@ import {
 } from "../../shared/scriptCatalog";
 import { hasComments, parseScript, printScript, type ScriptNode } from "../../shared/scriptTree";
 import { RESOURCES, STATE_BUILDINGS } from "../lib/stateOps";
+import { useIdeologies } from "../lib/ideologies";
 import { useWorld } from "../lib/world";
 
 /** Extra suggestions a screen can pass in (focus ids, tech ids, ideas ...). */
@@ -80,6 +81,7 @@ function ValueInput({ type, value, onChange, readOnly, list }: { type: FieldType
 
 export function ScriptBuilder({ value, onCommit, kind, readOnly, suggestions, placeholder }: { value: string; onCommit: (v: string) => void; kind: Kind; readOnly?: boolean; suggestions?: Suggestions; placeholder?: string }) {
   const world = useWorld();
+  const ideo = useIdeologies();
   const commented = hasComments(value);
   const [asText, setAsText] = useState(false);
   const [text, setText] = useState(value);
@@ -87,13 +89,13 @@ export function ScriptBuilder({ value, onCommit, kind, readOnly, suggestions, pl
   const nodes = useMemo(() => parseScript(value), [value]);
   const uid = useMemo(() => `sb${Math.random().toString(36).slice(2, 8)}`, []);
   const lists = useMemo(() => {
-    const out: Partial<Record<FieldType, string[]>> = { ...LISTS, ...suggestions };
+    const out: Partial<Record<FieldType, string[]>> = { ...LISTS, ideology: ideo.groupIds, ideology_type: ideo.typeIds, ...suggestions };
     if (world) {
       out.tag = world.countries.map((c) => c.tag);
       out.state = world.states.map((s) => String(s.id));
     }
     return out;
-  }, [world, suggestions]);
+  }, [world, suggestions, ideo]);
   const listFor = (t: FieldType) => (lists[t]?.length ? `${uid}-${t}` : undefined);
 
   const emit = (next: ScriptNode[]) => onCommit(printScript(next));

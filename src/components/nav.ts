@@ -27,6 +27,7 @@ import {
   Factory,
   Compass,
   Paintbrush,
+  Scale,
 } from "lucide-react";
 import type { ModuleId } from "../lib/store";
 
@@ -83,6 +84,7 @@ export const NAV: NavGroup[] = [
       { id: "focus", label: "Focus trees", icon: Network, ready: true },
       { id: "tech", label: "Technology & research", icon: FlaskConical, ready: true },
       { id: "ideas", label: "Ideas & spirits", icon: Landmark, ready: true },
+      { id: "ideologies", label: "Ideologies", icon: Scale, ready: true },
       { id: "events", label: "Events", icon: CalendarDays, ready: true },
       { id: "decisions", label: "Decisions", icon: ScrollText, ready: true },
       { id: "units", label: "Units & divisions", icon: Swords, ready: true },

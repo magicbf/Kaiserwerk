@@ -4,6 +4,7 @@ import { useApp } from "./lib/store";
 import { GameModule } from "./modules/GameModule";
 import { MapModule } from "./modules/MapModule";
 import { MapPainterModule } from "./modules/MapPainterModule";
+import { IdeologiesModule } from "./modules/IdeologiesModule";
 import { NewCountryModule } from "./modules/NewCountryModule";
 import { LocalisationModule } from "./modules/LocalisationModule";
 import { FocusModule } from "./modules/FocusModule";
@@ -53,6 +54,8 @@ function Current() {
       return <CharactersModule />;
     case "ideas":
       return <IdeasModule />;
+    case "ideologies":
+      return <IdeologiesModule />;
     case "events":
       return <EventsModule />;
     case "models":

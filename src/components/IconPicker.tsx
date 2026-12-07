@@ -104,6 +104,28 @@ export const PORTRAIT: IconKind = {
   only: /^GFX_portrait_(?!.*_small$)/i,
 };
 
+export const IDEOLOGY_ICON: IconKind = {
+  label: "Ideology icon",
+  width: 40,
+  height: 40,
+  prefix: "GFX_ideology_",
+  dir: "gfx/interface/ideologies/",
+  gfxFile: "interface/kaiserwerk_ideologies.gfx",
+  browse: ["interface/ideologies.gfx"],
+  only: /^GFX_ideology_/i,
+};
+
+export const BOOKMARK_PICTURE: IconKind = {
+  label: "Start date picture",
+  width: 1366,
+  height: 768,
+  prefix: "GFX_select_date_kw_",
+  dir: "gfx/interface/bookmarks/",
+  gfxFile: "interface/kaiserwerk_bookmarks.gfx",
+  browse: ["interface/countrybookmarks.gfx", "interface/bookmarks.gfx"],
+  only: /^GFX_select_date_/i,
+};
+
 export interface PickResult {
   /** the large sprite; a small one is name + the kind's suffix */
   name: string;

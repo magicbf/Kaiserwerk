@@ -1819,3 +1819,5 @@ textarea.input.script {
 .paintlist { max-height: 180px; overflow-y: auto; display: grid; gap: 4px; font-size: 12px; }
 .painter-panel .warn { color: var(--kw-gold, #c9a24a); }
 .painter-panel .bad { color: #e0707a; }
+
+.ideobanner { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--kw-line-strong); margin-bottom: 12px; }
