@@ -207,6 +207,14 @@ export const SCOPES: ScopeEntry[] = [
 export const SPECIAL_KEYS = new Set(["limit", "else_if", "tooltip"]);
 
 export const catalogFor = (kind: Kind) => CATALOG.filter((c) => c.kind === kind);
+/** A plain-words explanation of a catalog entry, for hover help. */
+export function explainEntry(e: CatalogEntry): string {
+  const what = e.kind === "effect" ? "Makes this happen" : "Is true when";
+  const fill = e.fields?.length ? ` You fill in: ${e.fields.map((f) => f.label.toLowerCase()).join(", ")}.` : e.value && e.value !== "bool" ? ` You fill in a ${e.value === "tag" ? "country" : e.value}.` : "";
+  const where = e.scope === "state" ? " Works inside a state." : e.scope === "character" ? " Works on a character." : "";
+  return `${e.help ? `${e.help}. ` : ""}${what}: ${e.label.toLowerCase()}.${fill}${where}`.replace(/\.\.+/g, ".");
+}
+
 /** The mod's own scripted effects and triggers, offered in the same menus. */
 export function setExtraEntries(list: CatalogEntry[]) {
   for (let i = CATALOG.length - 1; i >= 0; i--) if (CATALOG[i].group === "My scripted") CATALOG.splice(i, 1);

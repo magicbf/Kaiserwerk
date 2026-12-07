@@ -36,3 +36,11 @@ describe("scripted", () => {
     expect(usesOf("kw_boost", files)).toEqual(["events/e.txt"]);
   });
 });
+
+import { CATALOG, explainEntry } from "../shared/scriptCatalog.ts";
+describe("hover help", () => {
+  it("explains every entry in words", () => {
+    for (const e of CATALOG) expect(explainEntry(e).length).toBeGreaterThan(10);
+    expect(explainEntry(CATALOG.find((e) => e.key === "add_popularity")!)).toContain("You fill in: ideology, amount");
+  });
+});

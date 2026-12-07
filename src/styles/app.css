@@ -1852,3 +1852,6 @@ textarea.input.script {
 .conflict { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin: 6px 0; border-radius: 8px; border: 1px solid var(--kw-line-strong); background: #ffffff06; }
 .conflict.error { border-left: 3px solid #e0707a; }
 .conflict.info { border-left: 3px solid #5a8fd0; }
+
+.sb-help { position: sticky; bottom: 0; margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #0c1729; border: 1px solid var(--kw-line-strong); font-size: 12px; }
+.sb-help pre { margin: 6px 0 0; color: var(--kw-gold, #c9a24a); white-space: pre-wrap; }
