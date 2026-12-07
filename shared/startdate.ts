@@ -149,8 +149,8 @@ export function writeOob(a: ArmyStart[]): string {
 }
 
 /** Dated history of a state: owner and controller on the date. */
-export const stateOwnerText = (src: string, date: string, tag: string | null): string =>
-  setManaged(src, ["history", historyDate(date)], "startdate", tag ? `owner = ${tag}\ncontroller = ${tag}` : "");
+export const stateOwnerText = (src: string, date: string, tag: string | null, id = ""): string =>
+  setManaged(src, ["history", historyDate(date)], `startdate_${id}`, tag ? `owner = ${tag}\ncontroller = ${tag}` : "");
 
 /** Dated history of a country: leaders and the order of battle for the date. */
 export function countryStartText(src: string, date: string, leaders: LeaderStart[], oob: string | null, id: string): string {

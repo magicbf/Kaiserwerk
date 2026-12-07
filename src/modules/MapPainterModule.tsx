@@ -76,7 +76,8 @@ function Painter({ data, meta }: { data: MapData; meta: MapMeta }) {
   const maxId = d.maxId;
 
   // ---- strokes and rivers recorded in the mod
-  const paint = useMemo(() => parsePaint(p.current(PAINT_FILE)), [p.revision, p.mod]); // eslint-disable-line react-hooks/exhaustive-deps
+  const paintText = p.current(PAINT_FILE);
+  const paint = useMemo(() => parsePaint(paintText), [paintText]);
   const replayed = useRef(0);
   useEffect(() => {
     // Rebuild the working raster from the game's own, then replay every saved stroke.
@@ -131,7 +132,7 @@ function Painter({ data, meta }: { data: MapData; meta: MapMeta }) {
     const canvas = canvasRef.current!;
     let r: MapRenderer;
     try {
-      r = new MapRenderer(canvas, work, meta.width, meta.height, Math.max(maxId, 1) + 64);
+      r = new MapRenderer(canvas, work, meta.width, meta.height, 65535);
     } catch (e) {
       setNote(String(e));
       return;
@@ -151,7 +152,7 @@ function Painter({ data, meta }: { data: MapData; meta: MapMeta }) {
     c.addEventListener("wheel", onWheel, { passive: false });
     return () => { c.removeEventListener("wheel", onWheel); ro.disconnect(); r.dispose(); rendRef.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [work, maxId]);
+  }, [work]);
 
   useEffect(() => {
     const r = rendRef.current;
@@ -242,7 +243,7 @@ function Painter({ data, meta }: { data: MapData; meta: MapMeta }) {
     const prev = s.pts[s.pts.length - 1];
     s.pts.push([Math.round(mx), Math.round(my)]);
     const part: ProvinceStroke = { ...s, pts: prev ? [prev, s.pts[s.pts.length - 1]] : [s.pts[0]] };
-    applyStroke(work, meta.width, meta.height, part, takeFrom ? (e) => e === takeFrom : undefined);
+    applyStroke(work, meta.width, meta.height, part);
     const x0 = Math.floor(Math.min(prev?.[0] ?? mx, mx) - s.radius - 1), y0 = Math.floor(Math.min(prev?.[1] ?? my, my) - s.radius - 1);
     const x1 = Math.ceil(Math.max(prev?.[0] ?? mx, mx) + s.radius + 1), y1 = Math.ceil(Math.max(prev?.[1] ?? my, my) + s.radius + 1);
     const dr = dirty.current;
@@ -257,7 +258,7 @@ function Painter({ data, meta }: { data: MapData; meta: MapMeta }) {
     if (e.button !== 0 || !editable && tool !== "inspect") { drag.current = { x: e.clientX, y: e.clientY, moved: false }; return; }
     if (tool === "terrain" || tool === "kind" || tool === "state") { sweep.current = new Set(); addSweep(id); return; }
     if (tool === "shape" && target) {
-      strokeRef.current = { id: target, radius: brush, pts: [] };
+      strokeRef.current = { id: target, radius: brush, only: takeFrom || undefined, pts: [] };
       stampTo(mx, my);
       return;
     }

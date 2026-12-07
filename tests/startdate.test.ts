@@ -19,7 +19,7 @@ describe("start dates", () => {
     expect(setManaged(b, ["1936.1.1"], "x", "")).toBe(src.replace("\n}\n", "\n}\n").replace(/\n$/, "\n"));
   });
   it("writes a state owner into history", () => {
-    const t = stateOwnerText("state = {\n\tid = 1\n\thistory = {\n\t\towner = FRA\n\t}\n}\n", "1939.9.1.12", "GER");
+    const t = stateOwnerText("state = {\n\tid = 1\n\thistory = {\n\t\towner = FRA\n\t}\n}\n", "1939.9.1.12", "GER", "x");
     expect(t).toMatch(/1939\.9\.1 = \{/);
     expect(t).toContain("owner = GER");
     expect(t).toContain("owner = FRA");

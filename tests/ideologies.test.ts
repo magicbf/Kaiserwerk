@@ -19,3 +19,13 @@ describe("ideologies", () => {
     expect(l).toContain('kw_x_ideology_party:0 "Syndicalist Party"');
   });
 });
+
+describe("ideology words", () => {
+  it("leaves the game's words alone for the game's own groups", () => {
+    const g = { ...newGroup("fascism"), types: ["nazism", "kw_new"] };
+    const l = ideologyLoc("", g, { name: "fascism", types: { kw_new: "New" } }, { group: false, types: ["kw_new"] });
+    expect(l).toContain("kw_new:0");
+    expect(l).not.toContain("nazism");
+    expect(l).not.toContain("fascism:0");
+  });
+});

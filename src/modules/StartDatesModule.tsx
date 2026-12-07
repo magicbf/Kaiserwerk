@@ -91,7 +91,7 @@ export function StartDatesModule() {
       const file = stateFile.get(sid);
       if (!file) continue;
       const tag = sit.owners.find((o) => o.state === sid)?.tag ?? null;
-      files[file] = stateOwnerText(await p.effective(file), bm.date, tag);
+      files[file] = stateOwnerText(files[file] ?? (await p.effective(file)), bm.date, tag, id);
     }
     // leaders and armies per country
     const tags = new Set([...oldSit.leaders.map((x) => x.tag), ...sit.leaders.map((x) => x.tag), ...oldSit.armies.map((x) => x.tag), ...sit.armies.map((x) => x.tag)]);
@@ -101,7 +101,7 @@ export function StartDatesModule() {
       const army = sit.armies.filter((a) => a.tag === tag);
       const oob = army.length ? `KW_${tag}_${id}` : null;
       files[oobFile(id, tag)] = army.length ? writeOob(army) : null;
-      files[hist] = countryStartText(await p.effective(hist), bm.date, sit.leaders.filter((x) => x.tag === tag), oob, id);
+      files[hist] = countryStartText(files[hist] ?? (await p.effective(hist)), bm.date, sit.leaders.filter((x) => x.tag === tag), oob, id);
     }
     p.apply(`${isNew ? "Add" : "Change"} start date ${name || id}`, files);
     setB(bm); setOldSit(sit); setIsNew(false); setExtra({}); setSel(id);

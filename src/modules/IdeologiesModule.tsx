@@ -21,6 +21,7 @@ export function IdeologiesModule() {
   const [sel, setSel] = useState<string | null>(null);
   const [d, setD] = useState<IdeologyGroup | null>(null);
   const [name, setName] = useState("");
+  const [name0, setName0] = useState("");
   const [typeNames, setTypeNames] = useState<Record<string, string>>({});
   const [isNew, setIsNew] = useState(false);
   const [extra, setExtra] = useState<Record<string, string>>({});
@@ -39,7 +40,9 @@ export function IdeologiesModule() {
 
   const open = (g: IdeologyGroup, fresh: boolean) => {
     setD(structuredClone(g));
-    setName(fresh ? "" : text(g.id) || g.id.replace(/_/g, " "));
+    const nm = fresh ? "" : text(g.id) || g.id.replace(/_/g, " ");
+    setName(nm);
+    setName0(nm);
     setTypeNames(Object.fromEntries(g.types.map((t) => [t, fresh ? "" : text(t)])));
     setIsNew(fresh);
     setExtra({});
@@ -68,7 +71,10 @@ export function IdeologiesModule() {
       setTypeNames(renamed);
     }
     const names = { name: name.trim() || g.id, types: Object.fromEntries(g.types.map((t) => [t, (renamed[t] ?? "").trim()])) };
-    const files: Record<string, string> = { ...extra, [IDEOLOGY_LOC]: ideologyLoc(p.current(IDEOLOGY_LOC) ?? "", g, names) };
+    const was0 = ideo.groups.find((x) => x.id === g.id);
+    // The game's own groups keep the game's words unless you typed something: only new sub-ideologies and a changed name are written.
+    const only = vanilla && was0 ? { group: !!name.trim() && name.trim() !== name0, types: g.types.filter((t) => !was0.types.includes(t) || (typeNames[t] ?? "").trim() !== "") } : undefined;
+    const files: Record<string, string> = { ...extra, [IDEOLOGY_LOC]: ideologyLoc(p.current(IDEOLOGY_LOC) ?? "", g, names, only) };
     if (vanilla) {
       let t = p.current(VANILLA_IDEOLOGY_FILE) ?? (await p.effective(VANILLA_IDEOLOGY_FILE));
       const was = ideo.groups.find((x) => x.id === g.id)!;

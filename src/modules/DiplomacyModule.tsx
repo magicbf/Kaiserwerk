@@ -20,7 +20,8 @@ export function DiplomacyModule() {
   const ops = useCountryOps();
   useEffect(() => { if (!map) loadMap(); }, [map, loadMap]);
   const editable = !!p.mod;
-  const saved = useMemo(() => parseDiplomacy(p.current(DIPLOMACY_FILE)), [p.revision, p.mod]); // eslint-disable-line react-hooks/exhaustive-deps
+  const savedText = p.current(DIPLOMACY_FILE);
+  const saved = useMemo(() => parseDiplomacy(savedText), [savedText]);
   const [d, setD] = useState<Diplomacy>(saved);
   const [tab, setTab] = useState<Tab>("factions");
   const [msg, setMsg] = useState<string | null>(null);
@@ -90,7 +91,7 @@ export function DiplomacyModule() {
                   <button className="btn sm" onClick={() => up("factions", i, { members: [...f.members, ""] })}><Plus size={12} /> Member</button></div>
               </div>
             ))}
-            <button className="btn sm" onClick={() => setD((x) => ({ ...x, factions: [...x.factions, { id: `faction_${x.factions.length + 1}`, name: "", date: today, leader: "", members: [] }] }))}><Plus size={13} /> New faction</button>
+            <button className="btn sm" onClick={() => setD((x) => ({ ...x, factions: [...x.factions, { id: `faction_${Math.max(0, ...x.factions.map((f) => Number(/^faction_(\d+)$/.exec(f.id)?.[1] ?? 0))) + 1}`, name: "", date: today, leader: "", members: [] }] }))}><Plus size={13} /> New faction</button>
           </>
         )}
 

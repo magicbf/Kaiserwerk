@@ -98,12 +98,14 @@ export interface IdeologyNames {
   types: Record<string, string>;
 }
 /** The words the game needs for a group and its sub-ideologies. */
-export function ideologyLoc(loc: string, g: IdeologyGroup, names: IdeologyNames): string {
+export function ideologyLoc(loc: string, g: IdeologyGroup, names: IdeologyNames, only?: { group: boolean; types: string[] }): string {
   const set = (k: string, v: string) => (loc = setLocKey(loc, "english", k, v));
-  set(g.id, names.name);
-  set(`${g.id}_drift`, `${names.name} drift`);
-  set(`${g.id}_desc`, names.name);
-  for (const t of g.types) {
+  if (!only || only.group) {
+    set(g.id, names.name);
+    set(`${g.id}_drift`, `${names.name} drift`);
+    set(`${g.id}_desc`, names.name);
+  }
+  for (const t of only ? only.types : g.types) {
     const n = names.types[t] || names.name;
     set(t, n);
     set(`${t}_desc`, n);

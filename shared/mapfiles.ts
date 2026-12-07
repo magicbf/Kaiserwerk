@@ -63,19 +63,21 @@ export interface Adjacency {
   through: number;
   rule: string;
   comment: string;
+  /** start_x;start_y;stop_x;stop_y as in the file */
+  coords?: string;
 }
 export function parseAdjacencies(src: string): Adjacency[] {
   const out: Adjacency[] = [];
   for (const line of src.split(/\r?\n/).slice(1)) {
     const c = line.split(";");
     if (c.length < 4 || Number(c[0]) < 0) continue;
-    out.push({ from: Number(c[0]), to: Number(c[1]), type: (c[2] || "sea") as Adjacency["type"], through: Number(c[3]), rule: c[8] ?? "", comment: c[9]?.trim() ?? "" });
+    out.push({ from: Number(c[0]), to: Number(c[1]), type: (c[2] || "sea") as Adjacency["type"], through: Number(c[3]), rule: c[8] ?? "", comment: c[9]?.trim() ?? "", coords: c.slice(4, 8).join(";") });
   }
   return out;
 }
 export function writeAdjacencies(a: Adjacency[]): string {
   const head = "From;To;Type;Through;start_x;start_y;stop_x;stop_y;adjacency_rule_name;Comment";
-  const rows = a.map((x) => `${x.from};${x.to};${x.type};${x.through};-1;-1;-1;-1;${x.rule};${x.comment}`);
+  const rows = a.map((x) => `${x.from};${x.to};${x.type};${x.through};${x.coords ?? "-1;-1;-1;-1"};${x.rule};${x.comment}`);
   return [head, ...rows, "-1;-1;;-1;-1;-1;-1;-1;-1"].join("\n") + "\n";
 }
 
@@ -172,6 +174,8 @@ export interface ProvinceStroke {
   /** province id painted */
   id: number;
   radius: number;
+  /** only pixels of this province were taken (0 = any) */
+  only?: number;
   /** centre points, map pixels */
   pts: [number, number][];
 }
@@ -197,7 +201,8 @@ export function parsePaint(src: string | null): PaintRecord {
 }
 
 /** Stamp a disc of `id` at each point, joined by straight lines. `only` limits what may be overwritten. */
-export function applyStroke(ids: Uint16Array, w: number, h: number, s: ProvinceStroke, keep?: (existing: number) => boolean): void {
+export function applyStroke(ids: Uint16Array, w: number, h: number, s: ProvinceStroke, keepArg?: (existing: number) => boolean): void {
+  const keep = keepArg ?? (s.only ? (e: number) => e === s.only : undefined);
   const stamp = (cx: number, cy: number) => {
     const r = s.radius;
     for (let y = Math.max(0, Math.round(cy - r)); y <= Math.min(h - 1, Math.round(cy + r)); y++)
