@@ -1821,3 +1821,10 @@ textarea.input.script {
 .painter-panel .bad { color: #e0707a; }
 
 .ideobanner { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--kw-line-strong); margin-bottom: 12px; }
+
+/* Start date preview */
+.bmcard { display: flex; gap: 14px; align-items: stretch; padding: 10px; border: 1px solid var(--kw-line-strong); border-radius: 10px; margin-bottom: 12px; background: linear-gradient(120deg, #111e36, #0c1729); }
+.bmpic { width: 220px; height: 124px; flex: none; border-radius: 6px; background: #09111f; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--kw-line-strong); }
+.bmpic img { width: 100%; height: 100%; object-fit: cover; }
+.bmtext { flex: 1; display: grid; align-content: center; gap: 4px; }
+.bmdate { color: var(--kw-gold, #c9a24a); font-family: var(--kw-display, serif); letter-spacing: .12em; font-size: 13px; }

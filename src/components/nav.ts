@@ -28,6 +28,7 @@ import {
   Compass,
   Paintbrush,
   Scale,
+  CalendarClock,
 } from "lucide-react";
 import type { ModuleId } from "../lib/store";
 
@@ -68,6 +69,7 @@ export const NAV: NavGroup[] = [
       { id: "map", label: "Map & provinces", icon: Map, ready: true },
       { id: "states", label: "States", icon: Layers, ready: true },
       { id: "regions", label: "Strategic regions", icon: Globe, ready: true },
+      { id: "startdates", label: "Start dates", icon: CalendarClock, ready: true },
       { id: "painter", label: "Map painter", icon: Paintbrush, ready: true },
     ],
   },
