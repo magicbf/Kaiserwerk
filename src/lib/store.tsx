@@ -28,6 +28,7 @@ export type ModuleId =
   | "doctrines"
   | "mio"
   | "models"
+  | "gui"
   | "radio"
   | "loc"
   | "validator"

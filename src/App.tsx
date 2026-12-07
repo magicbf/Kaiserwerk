@@ -7,6 +7,7 @@ import { MapPainterModule } from "./modules/MapPainterModule";
 import { IdeologiesModule } from "./modules/IdeologiesModule";
 import { StartDatesModule } from "./modules/StartDatesModule";
 import { DiplomacyModule } from "./modules/DiplomacyModule";
+import { GuiModule } from "./modules/GuiModule";
 import { NewCountryModule } from "./modules/NewCountryModule";
 import { LocalisationModule } from "./modules/LocalisationModule";
 import { FocusModule } from "./modules/FocusModule";
@@ -64,6 +65,8 @@ function Current() {
       return <IdeologiesModule />;
     case "events":
       return <EventsModule />;
+    case "gui":
+      return <GuiModule />;
     case "models":
       return <Suspense fallback={<div className="page muted">Loading…</div>}><ModelsModule /></Suspense>;
     case "units":
