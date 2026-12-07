@@ -23,6 +23,7 @@ export type ModuleId =
   | "events"
   | "ideologies"
   | "scripted"
+  | "rules"
   | "decisions"
   | "units"
   | "equipment"

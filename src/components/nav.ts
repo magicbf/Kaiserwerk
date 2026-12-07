@@ -32,6 +32,7 @@ import {
   Handshake,
   Palette,
   Wand,
+  SlidersHorizontal,
 } from "lucide-react";
 import type { ModuleId } from "../lib/store";
 
@@ -72,6 +73,7 @@ export const NAV: NavGroup[] = [
       { id: "map", label: "Map & provinces", icon: Map, ready: true },
       { id: "states", label: "States", icon: Layers, ready: true },
       { id: "regions", label: "Strategic regions", icon: Globe, ready: true },
+      { id: "rules", label: "Game rules", icon: SlidersHorizontal, ready: true },
       { id: "diplomacy", label: "Diplomacy & AI", icon: Handshake, ready: true },
       { id: "startdates", label: "Start dates", icon: CalendarClock, ready: true },
       { id: "painter", label: "Map painter", icon: Paintbrush, ready: true },
